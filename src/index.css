@@ -41,6 +41,10 @@
   --color-danger-soft: #fef2f2;
   --color-danger-border: #fecaca;
 
+  /* Brilho neutro creme/branco para o splash (mantém dourado exclusivo de fidelidade) */
+  --color-splash-shine: rgba(248, 247, 244, 0.24);
+  --color-splash-shine-edge: rgba(248, 247, 244, 0);
+
   /* Raios (máximo 3 níveis: control, card e rounded-full nativo) */
   --radius-control: 0.625rem;
   --radius-card: 0.875rem;
@@ -60,14 +64,34 @@
   --z-index-toast: 40;
   --z-index-drawer: 50;
   --z-index-modal: 60;
+  --z-index-splash: 80;
 }
 
 :root {
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
   --header-h: 10.75rem;
   --header-gap: 1.25rem;
   --mobile-tabbar-h: 3.75rem;
   --mobile-bagbar-h: 3.75rem;
+
+  /* Tokens de movimento e tempo do Splash */
+  --ease-splash-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-splash-draw: cubic-bezier(0.22, 1, 0.36, 1);
+  --splash-d-base: 420ms;
+  --splash-d-ring: 480ms;
+  --splash-d-word: 640ms;
+  --splash-d-salgados: 340ms;
+  --splash-d-since: 320ms;
+  --splash-d-shine: 440ms;
+  --splash-d-exit: 260ms;
+  --splash-d-quick-exit: 130ms;
+
+  --splash-delay-ring: 140ms;
+  --splash-delay-word: 280ms;
+  --splash-delay-salgados: 760ms;
+  --splash-delay-since: 880ms;
+  --splash-delay-shine: 940ms;
 }
 
 @media (min-width: 640px) {
@@ -85,6 +109,12 @@
 @layer base {
   html {
     scroll-padding-top: calc(var(--header-h) + var(--header-gap));
+    scrollbar-gutter: stable;
+  }
+
+  html.splash-lock,
+  html.splash-lock body {
+    overflow: hidden;
   }
 
   body {
@@ -224,4 +254,402 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* ==========================================================================
+   Splash Screen — Coreografia em camadas (100% transform & opacity)
+   ========================================================================== */
+
+.lileamar-splash {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-index-splash);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(1.5rem + var(--safe-top)) 1.5rem calc(1.5rem + var(--safe-bottom));
+  background-color: var(--color-brand);
+  color: var(--color-ink-inverse);
+  opacity: 1;
+  transition: opacity var(--splash-d-exit) var(--ease-splash-out);
+}
+
+.lileamar-splash[data-exiting='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lileamar-splash[data-quick-exit='true'] {
+  transition-duration: var(--splash-d-quick-exit);
+}
+
+.splash-logo-wrap {
+  position: relative;
+  width: min(82vw, 24rem);
+  aspect-ratio: 499 / 166;
+  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  transition: transform var(--splash-d-exit) var(--ease-splash-out);
+}
+
+@media (min-width: 640px) {
+  .splash-logo-wrap {
+    width: min(68vw, 27rem);
+  }
+}
+
+.lileamar-splash[data-exiting='true'] .splash-logo-wrap {
+  transform: translate3d(0, -8px, 0) scale3d(0.98, 0.98, 1);
+}
+
+.lileamar-splash[data-quick-exit='true'] .splash-logo-wrap {
+  transition-duration: var(--splash-d-quick-exit);
+}
+
+/* Antes de img.decode() concluir, o palco aguarda invisível sem flash parcial */
+.splash-layers-root {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.lileamar-splash[data-decoded='true'] .splash-layers-root {
+  opacity: 1;
+}
+
+.splash-layer,
+.splash-wipe-window,
+.splash-wipe-inner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.splash-layer {
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+.splash-wipe-window {
+  overflow: hidden;
+}
+
+/* 1. Selo oval base (0 -> 420ms) */
+.lileamar-splash[data-mode='full'][data-decoded='true'] .splash-group-oval {
+  animation: splashOvalIn var(--splash-d-base) var(--ease-splash-out) both;
+}
+
+/* 2. Filete oval branco (140 -> 620ms) + saída sincronizada do remendo do anel */
+.lileamar-splash[data-mode='full'][data-decoded='true'] .splash-ring-in {
+  animation: splashWindowIn var(--splash-d-ring) var(--ease-splash-out) var(--splash-delay-ring) both;
+}
+
+.lileamar-splash[data-mode='full'][data-decoded='true'] .splash-ring-in > .splash-wipe-inner {
+  animation: splashInnerIn var(--splash-d-ring) var(--ease-splash-out) var(--splash-delay-ring) both;
+}
+
+.lileamar-splash[data-mode='full'][data-decoded='true'] .splash-ring-patch-out {
+  animation: splashWindowOut var(--splash-d-ring) var(--ease-splash-out) var(--splash-delay-ring) both;
+}
+
+.lileamar-splash[data-mode='full'][data-decoded='true'] .splash-ring-patch-out > .splash-wipe-inner {
+  animation: splashInnerOut var(--splash-d-ring) var(--ease-splash-out) var(--splash-delay-ring) both;
+}
+
+/* 3. Caligrafia "Lileamar" (280 -> 920ms) + saída sincronizada do remendo verde */
+.lileamar-splash[data-mode='full'][data-decoded='true'] .splash-word-in {
+  animation: splashWindowIn var(--splash-d-word) var(--ease-splash-draw) var(--splash-delay-word) both;
+}
+
+.lileamar-splash[data-mode='full'][data-decoded='true'] .splash-word-in > .splash-wipe-inner {
+  animation: splashInnerIn var(--splash-d-word) var(--ease-splash-draw) var(--splash-delay-word) both;
+}
+
+.lileamar-splash[data-mode='full'][data-decoded='true'] .splash-word-patch-out {
+  animation: splashWindowOut var(--splash-d-word) var(--ease-splash-draw) var(--splash-delay-word) both;
+}
+
+.lileamar-splash[data-mode='full'][data-decoded='true'] .splash-word-patch-out > .splash-wipe-inner {
+  animation: splashInnerOut var(--splash-d-word) var(--ease-splash-draw) var(--splash-delay-word) both;
+}
+
+/* 4. Rótulo "SALGADOS" (760 -> 1100ms) + remoção do remendo no pouso */
+.lileamar-splash[data-mode='full'][data-decoded='true'] .splash-salgados-in {
+  animation: splashRiseIn var(--splash-d-salgados) var(--ease-splash-out) var(--splash-delay-salgados) both;
+}
+
+.lileamar-splash[data-mode='full'][data-decoded='true'] .splash-salgados-patch {
+  animation: splashPatchFadeOut var(--splash-d-salgados) var(--ease-splash-out) var(--splash-delay-salgados) both;
+}
+
+/* 5. Assinatura "SINCE 1984" (880 -> 1200ms) + remoção do remendo no pouso */
+.lileamar-splash[data-mode='full'][data-decoded='true'] .splash-since-in {
+  animation: splashDropIn var(--splash-d-since) var(--ease-splash-out) var(--splash-delay-since) both;
+}
+
+.lileamar-splash[data-mode='full'][data-decoded='true'] .splash-since-patch {
+  animation: splashPatchFadeOut var(--splash-d-since) var(--ease-splash-out) var(--splash-delay-since) both;
+}
+
+/* Brilho único creme/branco contido na elipse (940 -> 1380ms) */
+.splash-shine-clip {
+  position: absolute;
+  inset: 2% 0.8%;
+  overflow: hidden;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.splash-shine-bar {
+  position: absolute;
+  top: -15%;
+  bottom: -15%;
+  left: 0;
+  width: 34%;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    var(--color-splash-shine-edge) 0%,
+    var(--color-splash-shine) 50%,
+    var(--color-splash-shine-edge) 100%
+  );
+  transform: translate3d(-140%, 0, 0) skewX(-22deg);
+}
+
+.lileamar-splash[data-mode='full'][data-decoded='true'] .splash-shine-bar {
+  animation: splashShineSweep var(--splash-d-shine) var(--ease-splash-out) var(--splash-delay-shine) both;
+}
+
+/* Modo curto (<= 320ms): apenas fade suave da logo completa */
+.splash-short-logo {
+  display: none;
+}
+
+.lileamar-splash[data-mode='short'] .splash-full-only {
+  display: none;
+}
+
+.lileamar-splash[data-mode='short'] .splash-short-logo {
+  display: block;
+}
+
+.lileamar-splash[data-mode='short'][data-decoded='true'] .splash-layers-root {
+  animation: splashSimpleFade 150ms var(--ease-splash-out) both;
+}
+
+/* Indicador discreto de espera caso a rede demore além de 1,62 s */
+.splash-wait-track {
+  margin-top: 1.25rem;
+  width: 3.5rem;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background-color: var(--color-brand-hover);
+  opacity: 0;
+  transition: opacity 180ms var(--ease-splash-out);
+}
+
+.lileamar-splash[data-waiting='true'] .splash-wait-track {
+  opacity: 1;
+}
+
+.splash-wait-bar {
+  width: 45%;
+  height: 100%;
+  border-radius: 9999px;
+  background-color: var(--color-surface-page);
+  animation: splashWaitSlide 950ms var(--ease-splash-out) infinite;
+}
+
+.splash-skip-btn {
+  position: absolute;
+  bottom: calc(1.25rem + var(--safe-bottom));
+  right: 1.25rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-control);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: var(--color-brand-dark);
+  color: var(--color-brand-on-dark);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.splash-skip-btn:hover {
+  background-color: var(--color-brand-hover);
+  color: var(--color-ink-inverse);
+}
+
+.splash-skip-btn:focus-visible {
+  outline: 2px solid var(--color-surface-page);
+  outline-offset: 2px;
+}
+
+.sr-only-splash {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+@keyframes splashOvalIn {
+  from {
+    opacity: 0;
+    transform: scale3d(0.94, 0.94, 1);
+  }
+  to {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+@keyframes splashWindowIn {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+@keyframes splashInnerIn {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+@keyframes splashWindowOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0%, 0, 0);
+  }
+  99% {
+    opacity: 1;
+    transform: translate3d(100%, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes splashInnerOut {
+  from {
+    transform: translate3d(0%, 0, 0);
+  }
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@keyframes splashRiseIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 7px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes splashDropIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes splashPatchFadeOut {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes splashShineSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-140%, 0, 0) skewX(-22deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(330%, 0, 0) skewX(-22deg);
+  }
+}
+
+@keyframes splashSimpleFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes splashWaitSlide {
+  from {
+    transform: translate3d(-110%, 0, 0);
+  }
+  to {
+    transform: translate3d(240%, 0, 0);
+  }
+}
+
+/* Acessibilidade: sem movimento sob prefers-reduced-motion, apenas fade curto da logo completa */
+@media (prefers-reduced-motion: reduce) {
+  .lileamar-splash[data-mode='full'] .splash-ring-patch-out,
+  .lileamar-splash[data-mode='full'] .splash-word-patch-out,
+  .lileamar-splash[data-mode='full'] .splash-salgados-patch,
+  .lileamar-splash[data-mode='full'] .splash-since-patch,
+  .lileamar-splash[data-mode='full'] .splash-shine-clip {
+    display: none !important;
+  }
+
+  .lileamar-splash[data-mode='full'][data-decoded='true'] .splash-layers-root {
+    animation: splashSimpleFade 180ms linear both !important;
+  }
+
+  .lileamar-splash[data-mode='full'][data-decoded='true'] .splash-group-oval,
+  .lileamar-splash[data-mode='full'][data-decoded='true'] .splash-ring-in,
+  .lileamar-splash[data-mode='full'][data-decoded='true'] .splash-ring-in > .splash-wipe-inner,
+  .lileamar-splash[data-mode='full'][data-decoded='true'] .splash-word-in,
+  .lileamar-splash[data-mode='full'][data-decoded='true'] .splash-word-in > .splash-wipe-inner,
+  .lileamar-splash[data-mode='full'][data-decoded='true'] .splash-salgados-in,
+  .lileamar-splash[data-mode='full'][data-decoded='true'] .splash-since-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .lileamar-splash[data-exiting='true'] .splash-logo-wrap {
+    transform: none !important;
+  }
 }

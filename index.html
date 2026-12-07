@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="splash-lock">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -15,9 +15,134 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
+    <style id="splash-critical">
+      :root {
+        --color-brand: #0f3d1e;
+        --color-brand-dark: #0a2b15;
+        --color-surface-page: #f8f7f4;
+      }
+      html.splash-lock,
+      html.splash-lock body {
+        overflow: hidden;
+        background-color: var(--color-brand);
+      }
+      .lileamar-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--color-brand);
+      }
+      .splash-layers-root {
+        opacity: 0;
+      }
+    </style>
   </head>
   <body class="bg-surface-page text-ink-primary antialiased selection:bg-brand selection:text-ink-inverse">
-    <div id="root"></div>
+    <div
+      id="lileamar-splash"
+      class="lileamar-splash"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      data-mode="full"
+      data-decoded="false"
+    >
+      <span class="sr-only-splash">Carregando Lileamar Salgados</span>
+
+      <div class="splash-logo-wrap" aria-hidden="true">
+        <div class="splash-layers-root">
+          <div class="splash-layer splash-group-oval splash-full-only">
+            <img class="splash-layer" data-splash-full="/splash/base.webp" alt="" />
+
+            <div class="splash-wipe-window splash-ring-patch-out">
+              <div class="splash-wipe-inner">
+                <img class="splash-layer" data-splash-full="/splash/patch-ring.webp" alt="" />
+              </div>
+            </div>
+
+            <div class="splash-wipe-window splash-word-patch-out">
+              <div class="splash-wipe-inner">
+                <img class="splash-layer" data-splash-full="/splash/patch-wordmark.webp" alt="" />
+              </div>
+            </div>
+
+            <img
+              class="splash-layer splash-salgados-patch"
+              data-splash-full="/splash/patch-salgados.webp"
+              alt=""
+            />
+            <img
+              class="splash-layer splash-since-patch"
+              data-splash-full="/splash/patch-since.webp"
+              alt=""
+            />
+
+            <div class="splash-wipe-window splash-ring-in">
+              <div class="splash-wipe-inner">
+                <img class="splash-layer" data-splash-full="/splash/ring.webp" alt="" />
+              </div>
+            </div>
+
+            <div class="splash-wipe-window splash-word-in">
+              <div class="splash-wipe-inner">
+                <img class="splash-layer" data-splash-full="/splash/wordmark.webp" alt="" />
+              </div>
+            </div>
+
+            <img
+              class="splash-layer splash-salgados-in"
+              data-splash-full="/splash/salgados.webp"
+              alt=""
+            />
+            <img
+              class="splash-layer splash-since-in"
+              data-splash-full="/splash/since.webp"
+              alt=""
+            />
+
+            <div class="splash-shine-clip">
+              <div class="splash-shine-bar"></div>
+            </div>
+          </div>
+
+          <img class="splash-layer splash-short-logo" data-splash-short="/logo-lileamar.png" alt="" />
+        </div>
+      </div>
+
+      <div class="splash-wait-track" aria-hidden="true">
+        <div class="splash-wait-bar"></div>
+      </div>
+
+      <button type="button" class="splash-skip-btn" id="lileamar-splash-skip">
+        Pular abertura
+      </button>
+    </div>
+
+    <div id="root" inert aria-hidden="true"></div>
+
+    <script>
+      (function () {
+        var splash = document.getElementById('lileamar-splash');
+        if (!splash) return;
+        var mode = splash.getAttribute('data-mode') || 'full';
+        var attr = mode === 'short' ? 'data-splash-short' : 'data-splash-full';
+        var imgs = Array.prototype.slice.call(splash.querySelectorAll('[' + attr + ']'));
+        var tasks = imgs.map(function (img) {
+          img.src = img.getAttribute(attr);
+          return typeof img.decode === 'function'
+            ? img.decode().catch(function () {})
+            : Promise.resolve();
+        });
+        window.__LILEAMAR_SPLASH_DECODE__ = Promise.all(tasks).then(function () {
+          splash.setAttribute('data-decoded', 'true');
+          return performance.now();
+        });
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -20,6 +20,7 @@ import { LoyaltyModal } from './components/LoyaltyModal';
 import { AccountView, OrdersView } from './components/OrdersAndAccountView';
 import { ProductCard } from './components/ProductCard';
 import { ProductModal } from './components/ProductModal';
+import { SplashScreen } from './components/SplashScreen';
 import { Button, Chip, EmptyState, ModalSheet } from './components/ui';
 import { BRAND_ASSETS, CATEGORIES } from './data/catalogSnapshot';
 import { catalogService, customerService, orderService } from './services';
@@ -345,6 +346,7 @@ export function App() {
           : 'app-shell-pad'
       }`}
     >
+      <SplashScreen />
       <Header
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
