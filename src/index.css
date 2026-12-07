@@ -52,15 +52,41 @@
   /* Largura máxima do container e altura de bottom-sheet */
   --spacing-container: 96rem;
   --spacing-sheet-max: 92dvh;
+
+  /* Escala semântica de camadas (z-index) */
+  --z-index-sticky: 10;
+  --z-index-header: 30;
+  --z-index-floating: 35;
+  --z-index-toast: 40;
+  --z-index-drawer: 50;
+  --z-index-modal: 60;
 }
 
-.progress-fill {
-  transition-property: width;
-  transition-duration: 250ms;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+:root {
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --header-h: 10.75rem;
+  --header-gap: 1.25rem;
+  --mobile-tabbar-h: 3.75rem;
+  --mobile-bagbar-h: 3.75rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --header-h: 7.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 8.375rem;
+  }
 }
 
 @layer base {
+  html {
+    scroll-padding-top: calc(var(--header-h) + var(--header-gap));
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: var(--color-surface-page);
@@ -81,10 +107,68 @@
   }
 }
 
+/* Geometria sincronizada com --header-h e barras inferiores mobile */
+.sticky-rail {
+  position: sticky;
+  top: calc(var(--header-h) + var(--header-gap));
+  max-height: calc(100dvh - var(--header-h) - (var(--header-gap) * 1.6));
+  overflow-y: auto;
+}
+
+.anchor-section {
+  scroll-margin-top: calc(var(--header-h) + var(--header-gap));
+}
+
+.mobile-tabbar {
+  padding-bottom: var(--safe-bottom);
+}
+
+.mobile-bagbar {
+  bottom: calc(var(--mobile-tabbar-h) + var(--safe-bottom) + 0.5rem);
+}
+
+.app-shell-pad {
+  padding-bottom: calc(var(--mobile-tabbar-h) + var(--safe-bottom) + 1.5rem);
+}
+
+.app-shell-pad-with-bag {
+  padding-bottom: calc(
+    var(--mobile-tabbar-h) + var(--mobile-bagbar-h) + var(--safe-bottom) + 2rem
+  );
+}
+
+.toast-offset {
+  bottom: calc(var(--mobile-tabbar-h) + var(--safe-bottom) + 0.75rem);
+}
+
+.toast-offset-with-bag {
+  bottom: calc(
+    var(--mobile-tabbar-h) + var(--mobile-bagbar-h) + var(--safe-bottom) + 1.25rem
+  );
+}
+
+@media (min-width: 1024px) {
+  .app-shell-pad,
+  .app-shell-pad-with-bag {
+    padding-bottom: 0;
+  }
+
+  .toast-offset,
+  .toast-offset-with-bag {
+    bottom: 1.5rem;
+  }
+}
+
 .price-num {
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
+}
+
+.progress-fill {
+  transition-property: width;
+  transition-duration: 250ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes sheetEnter {

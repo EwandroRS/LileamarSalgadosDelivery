@@ -10,7 +10,7 @@ import {
   User,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BagPanel } from './components/BagPanel';
 import { CheckoutModal } from './components/CheckoutModal';
 import { ActiveTab, Header } from './components/Header';
@@ -67,6 +67,32 @@ export function App() {
 
   const [customer, setCustomer] = useState<CustomerProfile | null>(null);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const mainRef = useRef<HTMLElement>(null);
+
+  const revealContentBelowHeader = () => {
+    const mainEl = mainRef.current;
+    if (!mainEl) return;
+    const headerHeight =
+      parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue('--header-h')
+      ) || 0;
+    const mainTop = mainEl.getBoundingClientRect().top + window.scrollY;
+    const targetTop = Math.max(0, mainTop - headerHeight);
+    if (window.scrollY > targetTop + 8) {
+      window.scrollTo({ top: targetTop });
+    }
+  };
+
+  const selectCategory = (categoryId: DesktopFilterCategory) => {
+    setSearchQuery('');
+    setActiveCategory(categoryId);
+    revealContentBelowHeader();
+  };
+
+  const selectTab = (tab: ActiveTab) => {
+    setActiveTab(tab);
+    revealContentBelowHeader();
+  };
 
   useEffect(() => {
     catalogService.listProducts().then(setProducts);
@@ -313,35 +339,39 @@ export function App() {
 
   return (
     <div
-      className={`flex min-h-screen flex-col bg-surface-page lg:pb-0 ${
-        totalBagItems > 0 ? 'pb-36' : 'pb-20'
+      className={`flex min-h-screen flex-col bg-surface-page ${
+        totalBagItems > 0 && activeTab === 'cardapio'
+          ? 'app-shell-pad-with-bag'
+          : 'app-shell-pad'
       }`}
     >
       <Header
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={selectTab}
         onOpenLoyalty={() => setLoyaltyOpen(true)}
         onOpenMobileBag={() => setMobileBagOpen(true)}
         bagCount={totalBagItems}
         favoritesCount={favorites.length}
         onSelectFavorites={() => {
           setActiveTab('cardapio');
-          setSearchQuery('');
-          setActiveCategory('favoritos');
+          selectCategory('favoritos');
         }}
         deliveryMode={deliveryMode}
         onDeliveryModeChange={setDeliveryMode}
         customer={customer}
       />
 
-      <main className="mx-auto w-full max-w-container flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
+      <main
+        ref={mainRef}
+        className="mx-auto w-full max-w-container flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6"
+      >
         {activeTab === 'cardapio' && (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Barra lateral esquerda desktop */}
             <aside className="hidden lg:col-span-2 lg:block" aria-label="Categorias e filtros">
-              <div className="sticky top-32 space-y-4">
+              <div className="sticky-rail no-scrollbar z-sticky space-y-4">
                 <div className="rounded-card border border-border-subtle bg-surface-card p-3 shadow-card">
                   <p className="px-2.5 pb-2 text-xs font-semibold text-ink-secondary">
                     Categorias
@@ -357,10 +387,7 @@ export function App() {
                         <li key={category.id}>
                           <button
                             type="button"
-                            onClick={() => {
-                              setSearchQuery('');
-                              setActiveCategory(category.id);
-                            }}
+                            onClick={() => selectCategory(category.id)}
                             className={`flex min-h-10 w-full items-center justify-between rounded-control px-3 py-2 text-sm font-medium transition-colors duration-150 ${
                               isActive
                                 ? 'bg-brand text-ink-inverse'
@@ -382,10 +409,7 @@ export function App() {
                     <li>
                       <button
                         type="button"
-                        onClick={() => {
-                          setSearchQuery('');
-                          setActiveCategory('favoritos');
-                        }}
+                        onClick={() => selectCategory('favoritos')}
                         className={`flex min-h-10 w-full items-center justify-between rounded-control px-3 py-2 text-sm font-medium transition-colors duration-150 ${
                           activeCategory === 'favoritos' && !normalizedQuery
                             ? 'bg-brand text-ink-inverse'
@@ -448,7 +472,7 @@ export function App() {
                         role="tab"
                         aria-selected={isActive}
                         active={isActive}
-                        onClick={() => setActiveCategory(category.id)}
+                        onClick={() => selectCategory(category.id)}
                       >
                         {category.label}
                       </Chip>
@@ -459,7 +483,7 @@ export function App() {
                     aria-selected={activeCategory === 'favoritos'}
                     active={activeCategory === 'favoritos'}
                     count={favorites.length}
-                    onClick={() => setActiveCategory('favoritos')}
+                    onClick={() => selectCategory('favoritos')}
                   >
                     <Heart className="h-3.5 w-3.5" />
                     Favoritos
@@ -472,9 +496,9 @@ export function App() {
                   <HeroShowcase
                     products={products}
                     onSelectProduct={setSelectedProduct}
-                    onExploreSalgados={() => setActiveCategory('salgados-fritos')}
+                    onExploreSalgados={() => selectCategory('salgados-fritos')}
                     onFilterLoyalty={() => {
-                      setActiveCategory('inicio');
+                      selectCategory('inicio');
                       setOnlyLoyalty(true);
                     }}
                   />
@@ -529,7 +553,7 @@ export function App() {
               </div>
 
               {normalizedQuery ? (
-                <section className="space-y-4">
+                <section className="anchor-section space-y-4">
                   <div className="flex items-center justify-between">
                     <h2 className="font-display text-lg font-bold text-ink-primary">
                       Busca por "{searchQuery}"
@@ -580,7 +604,7 @@ export function App() {
                   {homeSections.map(
                     (section) =>
                       section.items.length > 0 && (
-                        <section key={section.key} className="space-y-3.5">
+                        <section key={section.key} className="anchor-section space-y-3.5">
                           <div className="flex items-end justify-between gap-2">
                             <div>
                               <h2 className="font-display text-lg font-bold text-ink-primary sm:text-xl">
@@ -592,7 +616,7 @@ export function App() {
                             </div>
                             <button
                               type="button"
-                              onClick={() => setActiveCategory('salgados-fritos')}
+                              onClick={() => selectCategory('salgados-fritos')}
                               className="min-h-9 shrink-0 rounded-control px-2 text-xs font-semibold text-brand hover:underline"
                             >
                               Ver salgados
@@ -618,7 +642,7 @@ export function App() {
                   )}
                 </div>
               ) : (
-                <section className="space-y-4">
+                <section className="anchor-section space-y-4">
                   <div className="flex items-center justify-between">
                     <h2 className="font-display text-xl font-bold text-ink-primary">
                       {activeCategory === 'favoritos'
@@ -678,7 +702,7 @@ export function App() {
 
             {/* Coluna direita: Sacola fixa desktop */}
             <aside className="hidden lg:col-span-3 lg:block">
-              <div className="sticky top-32">
+              <div className="sticky-rail no-scrollbar z-sticky">
                 <BagPanel
                   items={bag}
                   suggestions={bagSuggestions}
@@ -724,7 +748,11 @@ export function App() {
         <div
           role="status"
           aria-live="polite"
-          className="animate-sheet-in fixed bottom-24 right-4 z-40 flex items-center gap-2 rounded-control bg-ink-primary px-4 py-2.5 text-xs font-semibold text-ink-inverse shadow-overlay lg:bottom-6 lg:right-6"
+          className={`animate-sheet-in fixed right-4 z-toast flex items-center gap-2 rounded-control bg-ink-primary px-4 py-2.5 text-xs font-semibold text-ink-inverse shadow-overlay lg:right-6 ${
+            totalBagItems > 0 && activeTab === 'cardapio'
+              ? 'toast-offset-with-bag'
+              : 'toast-offset'
+          }`}
         >
           <CheckCircle2 className="h-4 w-4 text-brand-on-dark" />
           <span>{toastMessage}</span>
@@ -732,7 +760,7 @@ export function App() {
       )}
 
       {totalBagItems > 0 && activeTab === 'cardapio' && !mobileBagOpen && (
-        <div className="fixed bottom-16 left-0 right-0 z-30 px-4 pb-2 lg:hidden">
+        <div className="mobile-bagbar fixed left-0 right-0 z-floating px-4 lg:hidden">
           <button
             type="button"
             onClick={() => setMobileBagOpen(true)}
@@ -749,11 +777,11 @@ export function App() {
 
       <nav
         aria-label="Navegação inferior"
-        className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-4 border-t border-border-subtle bg-surface-card lg:hidden"
+        className="mobile-tabbar fixed bottom-0 left-0 right-0 z-floating grid grid-cols-4 border-t border-border-subtle bg-surface-card lg:hidden"
       >
         <button
           type="button"
-          onClick={() => setActiveTab('cardapio')}
+          onClick={() => selectTab('cardapio')}
           className={`flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-xs font-semibold transition-colors duration-150 ${
             activeTab === 'cardapio' ? 'text-brand' : 'text-ink-muted'
           }`}
@@ -763,7 +791,7 @@ export function App() {
         </button>
         <button
           type="button"
-          onClick={() => setActiveTab('pedidos')}
+          onClick={() => selectTab('pedidos')}
           className={`flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-xs font-semibold transition-colors duration-150 ${
             activeTab === 'pedidos' ? 'text-brand' : 'text-ink-muted'
           }`}
@@ -773,7 +801,7 @@ export function App() {
         </button>
         <button
           type="button"
-          onClick={() => setActiveTab('conta')}
+          onClick={() => selectTab('conta')}
           className={`flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-xs font-semibold transition-colors duration-150 ${
             activeTab === 'conta' ? 'text-brand' : 'text-ink-muted'
           }`}

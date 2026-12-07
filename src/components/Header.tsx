@@ -9,6 +9,7 @@ import {
   User,
   X,
 } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { BRAND_ASSETS } from '../data/catalogSnapshot';
 import { CustomerProfile } from '../types/domain';
 import { SegmentedControl, SegmentOption } from './ui';
@@ -49,8 +50,30 @@ export function Header({
   onDeliveryModeChange,
   customer,
 }: HeaderProps) {
+  const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+
+    const syncHeaderHeight = () => {
+      const height = Math.ceil(el.getBoundingClientRect().height);
+      if (height > 0) {
+        document.documentElement.style.setProperty('--header-h', `${height}px`);
+      }
+    };
+
+    syncHeaderHeight();
+    const observer = new ResizeObserver(syncHeaderHeight);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <header className="sticky top-0 z-30 border-b border-brand-hover bg-brand text-ink-inverse">
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-header border-b border-brand-hover bg-brand text-ink-inverse"
+    >
       {/* Faixa utilitária desktop */}
       <div className="hidden border-b border-ink-inverse/10 bg-brand-dark lg:block">
         <div className="mx-auto flex max-w-container items-center justify-between px-6 py-1.5 text-xs text-brand-on-dark lg:px-8">
@@ -88,24 +111,24 @@ export function Header({
       </div>
 
       {/* Barra principal */}
-      <div className="mx-auto flex max-w-container flex-col gap-2.5 px-4 py-2.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-8 lg:py-3">
-        <div className="flex items-center justify-between gap-3">
+      <div className="mx-auto flex max-w-container flex-col gap-2 px-4 py-2 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-8 lg:py-3">
+        <div className="flex items-center justify-between gap-2.5">
           <button
             type="button"
             onClick={() => onTabChange('cardapio')}
-            className="flex min-h-11 items-center gap-3 rounded-control text-left"
+            className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-control text-left sm:gap-3"
           >
             <img
               src={BRAND_ASSETS.logoUrl}
               alt={BRAND_ASSETS.storeName}
-              className="h-11 w-auto shrink-0 object-contain sm:h-12"
+              className="h-8 w-auto shrink-0 object-contain sm:h-12"
             />
 
-            <div>
-              <span className="font-display block text-base font-extrabold tracking-tight text-ink-inverse leading-tight sm:text-lg">
+            <div className="min-w-0">
+              <span className="font-display block text-sm font-extrabold tracking-tight text-ink-inverse leading-tight sm:text-lg">
                 {BRAND_ASSETS.storeName}
               </span>
-              <span className="mt-0.5 block text-xs text-brand-on-dark">
+              <span className="mt-0.5 block truncate text-xs text-brand-on-dark">
                 {customer ? (
                   <>
                     Olá, {customer.name.split(' ')[0]} ·{' '}
@@ -120,7 +143,7 @@ export function Header({
             </div>
           </button>
 
-          <div className="flex items-center gap-2 lg:hidden">
+          <div className="flex shrink-0 items-center gap-2 lg:hidden">
             <button
               type="button"
               onClick={onOpenLoyalty}
@@ -185,7 +208,7 @@ export function Header({
           </div>
         </div>
 
-        <nav className="hidden items-center gap-1.5 lg:flex" aria-label="Navegação principal">
+        <nav className="hidden shrink-0 items-center gap-1.5 lg:flex" aria-label="Navegação principal">
           <button
             type="button"
             onClick={() => onTabChange('cardapio')}

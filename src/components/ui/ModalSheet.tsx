@@ -49,7 +49,7 @@ export function ModalSheet({
         role="dialog"
         aria-modal="true"
         aria-label={ariaLabel}
-        className="fixed inset-0 z-50 flex justify-end bg-surface-overlay lg:hidden"
+        className="fixed inset-0 z-drawer flex justify-end bg-surface-overlay lg:hidden"
         onClick={onClose}
       >
         <div
@@ -70,7 +70,7 @@ export function ModalSheet({
       aria-modal="true"
       aria-labelledby={titleId}
       aria-label={!titleId ? ariaLabel : undefined}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-surface-overlay p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-modal flex items-end justify-center bg-surface-overlay p-0 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
