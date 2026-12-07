@@ -1,4 +1,13 @@
-import { Award, CheckCircle2, CreditCard, MapPin, Store, X } from 'lucide-react';
+import {
+  AlertCircle,
+  Award,
+  Banknote,
+  CheckCircle2,
+  CreditCard,
+  MapPin,
+  QrCode,
+  Store,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { CartItem, CustomerProfile, OrderRecord } from '../types/domain';
 import {
@@ -8,6 +17,7 @@ import {
   isValidCPF,
   stripCPF,
 } from '../utils/format';
+import { Button, Input, ModalSheet, SegmentedControl, SegmentOption } from './ui';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -23,6 +33,23 @@ interface CheckoutModalProps {
     paymentMethod: 'pix' | 'cartao' | 'dinheiro';
   }) => Promise<OrderRecord>;
 }
+
+const DELIVERY_OPTIONS: readonly SegmentOption<'entrega' | 'retirada'>[] = [
+  { id: 'entrega', label: 'Entrega', icon: <MapPin className="h-4 w-4" /> },
+  { id: 'retirada', label: 'Retirada no balcão', icon: <Store className="h-4 w-4" /> },
+];
+
+const PAYMENT_OPTIONS: readonly SegmentOption<'pix' | 'cartao' | 'dinheiro'>[] = [
+  { id: 'pix', label: 'Pix', icon: <QrCode className="h-4 w-4" /> },
+  { id: 'cartao', label: 'Cartão', icon: <CreditCard className="h-4 w-4" /> },
+  { id: 'dinheiro', label: 'Dinheiro', icon: <Banknote className="h-4 w-4" /> },
+];
+
+const PAYMENT_LABEL: Record<OrderRecord['paymentMethod'], string> = {
+  pix: 'Pix',
+  cartao: 'Cartão',
+  dinheiro: 'Dinheiro',
+};
 
 export function CheckoutModal({
   isOpen,
@@ -59,9 +86,8 @@ export function CheckoutModal({
     }
   }, [isOpen]);
 
-  if (!isOpen) return null;
-
   const total = items.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+  const totalCount = items.reduce((acc, item) => acc + item.quantity, 0);
   const eligibleSubtotal = items.reduce(
     (acc, item) =>
       item.product.hasLoyaltyPoints ? acc + item.product.price * item.quantity : acc,
@@ -74,15 +100,15 @@ export function CheckoutModal({
     setError(null);
 
     if (!isValidCPF(cpf)) {
-      setError('Informe um CPF válido para registrar o pedido e acumular seus pontos.');
+      setError('Confira seu CPF: digite os 11 números para registrar o pedido e somar pontos.');
       return;
     }
     if (!name.trim()) {
-      setError('Informe seu nome para identificação do pedido.');
+      setError('Digite seu nome para identificarmos seu pedido no preparo.');
       return;
     }
     if (deliveryType === 'entrega' && !address.trim()) {
-      setError('Informe o endereço completo para entrega.');
+      setError('Digite o endereço completo (rua, número e bairro) para a entrega.');
       return;
     }
 
@@ -97,211 +123,223 @@ export function CheckoutModal({
       });
       setConfirmedOrder(order);
     } catch {
-      setError('Não foi possível registrar o pedido. Tente novamente.');
+      setError('Não conseguimos enviar seu pedido agora. Tente novamente em instantes.');
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="checkout-modal-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
-      onClick={onClose}
+    <ModalSheet
+      isOpen={isOpen}
+      onClose={onClose}
+      titleId="checkout-modal-title"
+      title={confirmedOrder ? 'Pedido confirmado' : 'Fechar pedido'}
     >
-      <div
-        className="animate-modal-in flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between border-b border-[#E5E7E2] px-6 py-4">
-          <h2 id="checkout-modal-title" className="font-display text-lg font-bold text-[#141A15]">
-            {confirmedOrder ? 'Pedido registrado' : 'Finalizar pedido'}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar checkout"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-[#525E54] hover:bg-[#F1F3EF]"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        {confirmedOrder ? (
-          <div className="space-y-5 p-6 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#E8F1EB] text-[#0F3D1E]">
-              <CheckCircle2 className="h-8 w-8" />
-            </div>
+      {confirmedOrder ? (
+        <div className="space-y-5 p-6">
+          <div className="flex items-start gap-3.5 rounded-card border border-brand-border bg-brand-soft p-4">
+            <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-brand" />
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#525E54]">
-                Código do pedido #{confirmedOrder.id}
+              <p className="text-xs font-semibold text-brand">
+                Pedido #{confirmedOrder.id}
               </p>
-              <h3 className="font-display mt-1 text-xl font-bold text-[#141A15]">
-                Recebemos seu pedido
+              <h3 className="font-display mt-0.5 text-lg font-bold text-ink-primary">
+                Já recebemos seu pedido!
               </h3>
-              <p className="mt-1.5 text-sm text-[#525E54]">
-                Acompanhe o preparo na aba Pedidos. Total de {formatBRL(confirmedOrder.total)}.
+              <p className="mt-1 text-sm text-ink-secondary">
+                Você pode acompanhar o andamento a qualquer momento na aba Pedidos.
               </p>
             </div>
-            {confirmedOrder.pointsEarned > 0 && (
-              <div className="inline-flex items-center gap-2 rounded-xl border border-[#FDE68A] bg-[#FEF7E0] px-4 py-2.5 text-sm font-semibold text-[#92400E]">
-                <Award className="h-4 w-4" />
-                +{confirmedOrder.pointsEarned} pontos adicionados ao seu CPF
-              </div>
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-full rounded-xl bg-[#0F3D1E] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#174E2A]"
-            >
-              Voltar ao cardápio
-            </button>
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="flex-1 space-y-5 overflow-y-auto p-6">
-            <div>
-              <span className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#525E54]">
-                Recebimento
-              </span>
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setDeliveryType('entrega')}
-                  className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${
-                    deliveryType === 'entrega'
-                      ? 'border-[#0F3D1E] bg-[#E8F1EB] text-[#0F3D1E]'
-                      : 'border-[#DCE0DA] bg-white text-[#525E54] hover:bg-[#F8F7F4]'
-                  }`}
-                >
-                  <MapPin className="h-4 w-4" />
-                  Entrega
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeliveryType('retirada')}
-                  className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${
-                    deliveryType === 'retirada'
-                      ? 'border-[#0F3D1E] bg-[#E8F1EB] text-[#0F3D1E]'
-                      : 'border-[#DCE0DA] bg-white text-[#525E54] hover:bg-[#F8F7F4]'
-                  }`}
-                >
-                  <Store className="h-4 w-4" />
-                  Retirada
-                </button>
-              </div>
-            </div>
 
-            {deliveryType === 'entrega' && (
-              <div>
-                <label
-                  htmlFor="checkout-address"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#525E54]"
-                >
-                  Endereço de entrega
-                </label>
-                <input
-                  id="checkout-address"
-                  type="text"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Rua, número, bairro e complemento"
-                  className="w-full rounded-xl border border-[#DCE0DA] bg-[#F8F7F4] px-3.5 py-2.5 text-sm text-[#141A15] focus:border-[#0F3D1E] focus:bg-white focus:outline-none"
-                />
+          <dl className="divide-y divide-border-subtle rounded-card border border-border-subtle bg-surface-page px-4 py-2 text-sm">
+            <div className="flex items-center justify-between py-2.5">
+              <dt className="text-ink-secondary">Recebimento</dt>
+              <dd className="font-semibold text-ink-primary">
+                {confirmedOrder.deliveryType === 'entrega' ? 'Entrega' : 'Retirada no balcão'}
+              </dd>
+            </div>
+            {confirmedOrder.address && (
+              <div className="flex items-start justify-between gap-4 py-2.5">
+                <dt className="shrink-0 text-ink-secondary">Endereço</dt>
+                <dd className="text-right font-medium text-ink-primary">
+                  {confirmedOrder.address}
+                </dd>
               </div>
             )}
+            <div className="flex items-center justify-between py-2.5">
+              <dt className="text-ink-secondary">Pagamento</dt>
+              <dd className="font-semibold text-ink-primary">
+                {PAYMENT_LABEL[confirmedOrder.paymentMethod]}
+              </dd>
+            </div>
+            <div className="flex items-baseline justify-between py-2.5">
+              <dt className="font-semibold text-ink-primary">Total</dt>
+              <dd className="price-num text-lg font-extrabold text-brand">
+                {formatBRL(confirmedOrder.total)}
+              </dd>
+            </div>
+          </dl>
 
-            <div>
-              <span className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#525E54]">
-                Forma de pagamento
+          {confirmedOrder.pointsEarned > 0 && (
+            <div className="flex items-center justify-between rounded-control border border-loyalty-border bg-loyalty-soft px-4 py-3 text-sm font-semibold text-loyalty-ink">
+              <span className="inline-flex items-center gap-2">
+                <Award className="h-4 w-4 text-loyalty-gold" />
+                Pontos somados ao seu CPF
               </span>
-              <div className="grid grid-cols-3 gap-2">
-                {(
-                  [
-                    { id: 'pix', label: 'Pix' },
-                    { id: 'cartao', label: 'Cartão' },
-                    { id: 'dinheiro', label: 'Dinheiro' },
-                  ] as const
-                ).map((method) => (
-                  <button
-                    key={method.id}
-                    type="button"
-                    onClick={() => setPaymentMethod(method.id)}
-                    className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
-                      paymentMethod === method.id
-                        ? 'border-[#0F3D1E] bg-[#E8F1EB] text-[#0F3D1E]'
-                        : 'border-[#DCE0DA] bg-white text-[#525E54] hover:bg-[#F8F7F4]'
-                    }`}
-                  >
-                    <CreditCard className="h-3.5 w-3.5" />
-                    {method.label}
-                  </button>
-                ))}
-              </div>
+              <span className="price-num font-bold">+{confirmedOrder.pointsEarned} pts</span>
+            </div>
+          )}
+
+          <Button variant="primary" size="lg" fullWidth onClick={onClose}>
+            Voltar ao cardápio
+          </Button>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
+          {/* Resumo transparente do que está sendo comprado */}
+          <div className="rounded-card border border-border-subtle bg-surface-page p-4">
+            <div className="flex items-baseline justify-between border-b border-border-subtle pb-2.5">
+              <span className="text-xs font-semibold text-ink-secondary">
+                Resumo ({totalCount} {totalCount === 1 ? 'item' : 'itens'})
+              </span>
+              <span className="price-num text-lg font-extrabold text-brand">
+                {formatBRL(total)}
+              </span>
+            </div>
+            <ul className="mt-2.5 max-h-28 space-y-1.5 overflow-y-auto text-xs">
+              {items.map((item) => (
+                <li
+                  key={`${item.product.id}-${item.notes ?? ''}`}
+                  className="flex items-baseline justify-between gap-3"
+                >
+                  <span className="truncate text-ink-primary">
+                    <strong className="price-num font-semibold">{item.quantity}x</strong>{' '}
+                    {item.product.name}
+                  </span>
+                  <span className="price-num shrink-0 font-semibold text-ink-secondary">
+                    {formatBRL(item.product.price * item.quantity)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* 1. Como vai receber */}
+          <div className="space-y-2">
+            <span className="block text-xs font-semibold text-ink-primary">
+              Como você quer receber?
+            </span>
+            <SegmentedControl
+              ariaLabel="Modalidade de recebimento"
+              options={DELIVERY_OPTIONS}
+              value={deliveryType}
+              onChange={setDeliveryType}
+              fullWidth
+            />
+          </div>
+
+          {deliveryType === 'entrega' ? (
+            <Input
+              id="checkout-address"
+              label="Endereço completo para entrega"
+              type="text"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="Rua, número, bairro e complemento"
+              autoComplete="street-address"
+            />
+          ) : (
+            <p className="rounded-control border border-brand-border bg-brand-soft px-3.5 py-2.5 text-xs font-medium text-brand">
+              Seu pedido será separado para retirada direto no balcão da Lileamar.
+            </p>
+          )}
+
+          {/* 2. Como vai pagar */}
+          <div className="space-y-2">
+            <div className="flex items-baseline justify-between">
+              <span className="text-xs font-semibold text-ink-primary">Forma de pagamento</span>
+              <span className="text-xs text-ink-secondary">
+                {deliveryType === 'entrega' ? 'Pago na entrega' : 'Pago na retirada'}
+              </span>
+            </div>
+            <SegmentedControl
+              ariaLabel="Forma de pagamento"
+              options={PAYMENT_OPTIONS}
+              value={paymentMethod}
+              onChange={setPaymentMethod}
+              fullWidth
+            />
+          </div>
+
+          {/* 3. Identificação e pontos */}
+          <div className="space-y-3 rounded-card border border-border-subtle bg-surface-page p-4">
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-xs leading-relaxed text-ink-secondary">
+                Identifique seu pedido com CPF e nome
+                {pointsEarned > 0 ? (
+                  <>
+                    {' '}e garanta{' '}
+                    <strong className="price-num font-bold text-loyalty-ink">
+                      +{pointsEarned} pontos
+                    </strong>{' '}
+                    no Programa Fidelidade.
+                  </>
+                ) : (
+                  '.'
+                )}
+              </p>
+              {pointsEarned > 0 && (
+                <Award className="h-4 w-4 shrink-0 text-loyalty-gold" />
+              )}
             </div>
 
-            <div className="space-y-3 rounded-2xl border border-[#E5E7E2] bg-[#FAF9F6] p-4">
-              <p className="text-xs leading-relaxed text-[#525E54]">
-                Informe seu CPF para vincular o pedido à sua conta e acumular{' '}
-                <strong className="text-[#0F3D1E]">+{pointsEarned} pontos</strong> no Programa
-                Fidelidade.
-              </p>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="checkout-cpf"
-                    className="mb-1 block text-xs font-semibold text-[#141A15]"
-                  >
-                    CPF
-                  </label>
-                  <input
-                    id="checkout-cpf"
-                    type="text"
-                    inputMode="numeric"
-                    value={cpf}
-                    onChange={(e) => setCpf(formatCPFInput(e.target.value))}
-                    placeholder="000.000.000-00"
-                    className="w-full rounded-xl border border-[#DCE0DA] bg-white px-3.5 py-2.5 text-sm text-[#141A15] focus:border-[#0F3D1E] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="checkout-name"
-                    className="mb-1 block text-xs font-semibold text-[#141A15]"
-                  >
-                    Seu nome
-                  </label>
-                  <input
-                    id="checkout-name"
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Nome completo"
-                    className="w-full rounded-xl border border-[#DCE0DA] bg-white px-3.5 py-2.5 text-sm text-[#141A15] focus:border-[#0F3D1E] focus:outline-none"
-                  />
-                </div>
-              </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Input
+                id="checkout-cpf"
+                label="Seu CPF"
+                type="text"
+                inputMode="numeric"
+                value={cpf}
+                onChange={(e) => setCpf(formatCPFInput(e.target.value))}
+                placeholder="000.000.000-00"
+              />
+              <Input
+                id="checkout-name"
+                label="Seu nome"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Como chamamos você"
+                autoComplete="name"
+              />
             </div>
+          </div>
 
-            {error && (
-              <p className="rounded-xl bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]">
-                {error}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full rounded-xl bg-[#0F3D1E] px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-[#174E2A] disabled:opacity-60"
+          {error && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-control border border-danger-border bg-danger-soft px-3.5 py-3 text-xs font-medium text-danger"
             >
-              {submitting
-                ? 'Enviando pedido...'
-                : `Confirmar pedido · ${formatBRL(total)}`}
-            </button>
-          </form>
-        )}
-      </div>
-    </div>
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            fullWidth
+            disabled={submitting}
+            className="justify-between"
+          >
+            <span>{submitting ? 'Enviando seu pedido...' : 'Confirmar pedido'}</span>
+            <span className="price-num text-base font-extrabold">{formatBRL(total)}</span>
+          </Button>
+        </form>
+      )}
+    </ModalSheet>
   );
 }

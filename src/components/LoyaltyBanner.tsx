@@ -61,7 +61,7 @@ export function LoyaltyBanner({ customer, onOpenDetails }: LoyaltyBannerProps) {
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-loyalty-soft">
                 <div
-                  className="h-full rounded-full bg-loyalty-gold transition-all duration-300"
+                  className="h-full rounded-full bg-loyalty-gold transition-[width] duration-300"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
