@@ -5,6 +5,7 @@ import {
   ClipboardList,
   Heart,
   Home,
+  Search,
   ShoppingBag,
   User,
   X,
@@ -19,6 +20,7 @@ import { LoyaltyModal } from './components/LoyaltyModal';
 import { AccountView, OrdersView } from './components/OrdersAndAccountView';
 import { ProductCard } from './components/ProductCard';
 import { ProductModal } from './components/ProductModal';
+import { Button, Chip, EmptyState, ModalSheet } from './components/ui';
 import { BRAND_ASSETS, CATEGORIES } from './data/catalogSnapshot';
 import { catalogService, customerService, orderService } from './services';
 import { CartItem, CategoryId, CustomerProfile, OrderRecord, Product } from './types/domain';
@@ -108,7 +110,7 @@ export function App() {
   const toggleFavorite = (productId: string) => {
     setFavorites((prev) => {
       const exists = prev.includes(productId);
-      showToast(exists ? 'Removido dos favoritos' : 'Salvo nos favoritos');
+      showToast(exists ? 'Removido dos seus favoritos' : 'Salvo nos seus favoritos');
       return exists ? prev.filter((id) => id !== productId) : [...prev, productId];
     });
   };
@@ -143,7 +145,7 @@ export function App() {
       }
       return [...prev, { product, quantity, notes }];
     });
-    showToast(`${product.name} adicionado à sacola`);
+    showToast(`${product.name} na sacola`);
   };
 
   const incrementBagItem = (productId: string, notes?: string) => {
@@ -182,7 +184,7 @@ export function App() {
   const handleRepeatOrder = (order: OrderRecord) => {
     setBag(order.items);
     setActiveTab('cardapio');
-    showToast(`Itens do pedido #${order.id} carregados na sacola`);
+    showToast(`Itens do pedido #${order.id} colocados na sacola`);
   };
 
   const handleAuthenticate = async (cpf: string, name: string) => {
@@ -284,23 +286,23 @@ export function App() {
       {
         key: 'mais-pedidos' as const,
         title: 'Mais pedidos',
-        subtitle: 'Os favoritos dos clientes Lileamar',
+        subtitle: 'Os salgados que mais saem no balcão e no delivery',
         items: applySortAndLoyaltyFilter(
           products.filter((p) => p.homeSections?.includes('mais-pedidos'))
         ),
       },
       {
         key: 'promocoes' as const,
-        title: 'Promoções',
-        subtitle: 'Seleção especial com preço promocional',
+        title: 'Ofertas do dia',
+        subtitle: 'Salgados selecionados com preço especial',
         items: applySortAndLoyaltyFilter(
           products.filter((p) => p.homeSections?.includes('promocoes'))
         ),
       },
       {
         key: 'experimentar' as const,
-        title: 'Você precisa experimentar',
-        subtitle: 'Sugestões da casa preparadas na hora',
+        title: 'Clássicos da casa',
+        subtitle: 'Pastéis bem recheados, fritos na hora do seu pedido',
         items: applySortAndLoyaltyFilter(
           products.filter((p) => p.homeSections?.includes('experimentar'))
         ),
@@ -311,7 +313,7 @@ export function App() {
 
   return (
     <div
-      className={`min-h-screen flex flex-col bg-[#F8F7F4] lg:pb-0 ${
+      className={`flex min-h-screen flex-col bg-surface-page lg:pb-0 ${
         totalBagItems > 0 ? 'pb-36' : 'pb-20'
       }`}
     >
@@ -334,15 +336,15 @@ export function App() {
         customer={customer}
       />
 
-      <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-container flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
         {activeTab === 'cardapio' && (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[210px_1fr_330px]">
-            {/* Barra lateral esquerda exclusiva para desktop */}
-            <aside className="hidden lg:block" aria-label="Categorias e filtros">
-              <div className="sticky top-[140px] max-h-[calc(100vh-160px)] space-y-4 overflow-y-auto no-scrollbar">
-                <div className="rounded-2xl border border-[#E5E7E2] bg-white p-3 shadow-2xs">
-                  <p className="px-2.5 pb-2 text-[11px] font-bold uppercase tracking-wider text-[#6B776D]">
-                    Cardápio
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Barra lateral esquerda desktop */}
+            <aside className="hidden lg:col-span-2 lg:block" aria-label="Categorias e filtros">
+              <div className="sticky top-32 space-y-4">
+                <div className="rounded-card border border-border-subtle bg-surface-card p-3 shadow-card">
+                  <p className="px-2.5 pb-2 text-xs font-semibold text-ink-secondary">
+                    Categorias
                   </p>
                   <ul className="space-y-1">
                     {CATEGORIES.map((category) => {
@@ -359,16 +361,16 @@ export function App() {
                               setSearchQuery('');
                               setActiveCategory(category.id);
                             }}
-                            className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition ${
+                            className={`flex min-h-10 w-full items-center justify-between rounded-control px-3 py-2 text-sm font-medium transition-colors duration-150 ${
                               isActive
-                                ? 'bg-[#0F3D1E] text-white'
-                                : 'text-[#3F4A41] hover:bg-[#F1F3EF] hover:text-[#0F3D1E]'
+                                ? 'bg-brand text-ink-inverse'
+                                : 'text-ink-primary hover:bg-surface-subtle hover:text-brand'
                             }`}
                           >
-                            <span>{category.label}</span>
+                            <span className="truncate">{category.label}</span>
                             <span
-                              className={`text-xs ${
-                                isActive ? 'text-[#B7D4C0]' : 'text-[#7A867C]'
+                              className={`price-num text-xs ${
+                                isActive ? 'text-brand-on-dark' : 'text-ink-muted'
                               }`}
                             >
                               {count}
@@ -384,10 +386,10 @@ export function App() {
                           setSearchQuery('');
                           setActiveCategory('favoritos');
                         }}
-                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm font-medium transition ${
+                        className={`flex min-h-10 w-full items-center justify-between rounded-control px-3 py-2 text-sm font-medium transition-colors duration-150 ${
                           activeCategory === 'favoritos' && !normalizedQuery
-                            ? 'bg-[#0F3D1E] text-white'
-                            : 'text-[#3F4A41] hover:bg-[#F1F3EF] hover:text-[#0F3D1E]'
+                            ? 'bg-brand text-ink-inverse'
+                            : 'text-ink-primary hover:bg-surface-subtle hover:text-brand'
                         }`}
                       >
                         <span className="inline-flex items-center gap-1.5">
@@ -395,10 +397,10 @@ export function App() {
                           Favoritos
                         </span>
                         <span
-                          className={`text-xs ${
+                          className={`price-num text-xs ${
                             activeCategory === 'favoritos' && !normalizedQuery
-                              ? 'text-[#B7D4C0]'
-                              : 'text-[#7A867C]'
+                              ? 'text-brand-on-dark'
+                              : 'text-ink-muted'
                           }`}
                         >
                           {favorites.length}
@@ -408,32 +410,64 @@ export function App() {
                   </ul>
                 </div>
 
-                <div className="rounded-2xl border border-[#E5E7E2] bg-white p-4 shadow-2xs">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#6B776D]">
-                    Filtros rápidos
-                  </p>
+                <div className="rounded-card border border-border-subtle bg-surface-card p-3.5 shadow-card">
+                  <p className="text-xs font-semibold text-ink-secondary">Fidelidade</p>
                   <button
                     type="button"
                     onClick={() => setOnlyLoyalty((v) => !v)}
-                    className={`mt-2.5 flex w-full items-center justify-between rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                    className={`mt-2 flex min-h-10 w-full items-center justify-between rounded-control border px-3 py-2 text-xs font-semibold transition-colors duration-150 ${
                       onlyLoyalty
-                        ? 'border-[#F59E0B] bg-[#FEF7E0] text-[#92400E]'
-                        : 'border-[#DCE0DA] bg-[#F8F7F4] text-[#3F4A41] hover:border-[#0F3D1E]/40'
+                        ? 'border-loyalty-border bg-loyalty-soft text-loyalty-ink'
+                        : 'border-border-strong bg-surface-page text-ink-primary hover:border-loyalty-gold'
                     }`}
                   >
                     <span className="inline-flex items-center gap-1.5">
-                      <Award className="h-3.5 w-3.5" />
-                      Acumula pontos
+                      <Award className="h-3.5 w-3.5 text-loyalty-gold" />
+                      Só itens com pontos
                     </span>
-                    <span>{onlyLoyalty ? 'Ativo' : 'Todos'}</span>
+                    <span>{onlyLoyalty ? 'Ativo' : 'Filtrar'}</span>
                   </button>
                 </div>
               </div>
             </aside>
 
             {/* Coluna central */}
-            <div className="min-w-0 space-y-6">
+            <div className="min-w-0 space-y-5 lg:col-span-7">
+              {/* Chips horizontais mobile/tablet — sempre no topo para acesso imediato com o polegar */}
               {!normalizedQuery && (
+                <div
+                  className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:hidden"
+                  role="tablist"
+                  aria-label="Categorias do cardápio"
+                >
+                  {CATEGORIES.map((category) => {
+                    const isActive = activeCategory === category.id;
+                    return (
+                      <Chip
+                        key={category.id}
+                        role="tab"
+                        aria-selected={isActive}
+                        active={isActive}
+                        onClick={() => setActiveCategory(category.id)}
+                      >
+                        {category.label}
+                      </Chip>
+                    );
+                  })}
+                  <Chip
+                    role="tab"
+                    aria-selected={activeCategory === 'favoritos'}
+                    active={activeCategory === 'favoritos'}
+                    count={favorites.length}
+                    onClick={() => setActiveCategory('favoritos')}
+                  >
+                    <Heart className="h-3.5 w-3.5" />
+                    Favoritos
+                  </Chip>
+                </div>
+              )}
+
+              {!normalizedQuery && activeCategory === 'inicio' && (
                 <div className="space-y-4">
                   <HeroShowcase
                     products={products}
@@ -452,131 +486,84 @@ export function App() {
                 </div>
               )}
 
-              {/* Pills horizontais apenas no mobile/tablet */}
-              {!normalizedQuery && (
-                <div className="relative lg:hidden">
-                  <div
-                    className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1 pr-6"
-                    role="tablist"
-                    aria-label="Categorias do cardápio"
-                  >
-                    {CATEGORIES.map((category) => {
-                      const isActive = activeCategory === category.id;
-                      return (
-                        <button
-                          key={category.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={isActive}
-                          onClick={() => setActiveCategory(category.id)}
-                          className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
-                            isActive
-                              ? 'bg-[#0F3D1E] text-white shadow-xs'
-                              : 'border border-[#DCE0DA] bg-white text-[#3F4A41] hover:border-[#0F3D1E]/40 hover:text-[#0F3D1E]'
-                          }`}
-                        >
-                          {category.label}
-                        </button>
-                      );
-                    })}
+              {/* Barra de ordenação e filtro rápido de pontos */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-border-subtle bg-surface-card px-3.5 py-2 shadow-card">
+                <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-ink-secondary">
+                  <ArrowUpDown className="h-3.5 w-3.5 text-brand" />
+                  <span>Ordenar:</span>
+                  {(
+                    [
+                      { id: 'relevancia', label: 'Destaques' },
+                      { id: 'menor-preco', label: 'Menor preço' },
+                      { id: 'maior-preco', label: 'Maior preço' },
+                    ] as const
+                  ).map((opt) => (
                     <button
+                      key={opt.id}
                       type="button"
-                      role="tab"
-                      aria-selected={activeCategory === 'favoritos'}
-                      onClick={() => setActiveCategory('favoritos')}
-                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition ${
-                        activeCategory === 'favoritos'
-                          ? 'bg-[#0F3D1E] text-white shadow-xs'
-                          : 'border border-[#DCE0DA] bg-white text-[#3F4A41]'
+                      onClick={() => setSortBy(opt.id)}
+                      className={`min-h-9 rounded-control px-3 py-1.5 text-xs font-semibold transition-colors duration-150 ${
+                        sortBy === opt.id
+                          ? 'bg-brand-soft text-brand'
+                          : 'text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary'
                       }`}
                     >
-                      <Heart className="h-3.5 w-3.5" />
-                      Favoritos
+                      {opt.label}
                     </button>
-                  </div>
-                  <div className="pointer-events-none absolute right-0 top-0 h-full w-8 bg-gradient-to-l from-[#F8F7F4] to-transparent" />
-                </div>
-              )}
-
-              {/* Barra de ordenação */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E5E7E2] bg-white px-4 py-2.5">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#525E54]">
-                  <ArrowUpDown className="h-3.5 w-3.5 text-[#0F3D1E]" />
-                  <span>Ordenar:</span>
-                  <div className="flex flex-wrap gap-1">
-                    {(
-                      [
-                        { id: 'relevancia', label: 'Destaques' },
-                        { id: 'menor-preco', label: 'Menor preço' },
-                        { id: 'maior-preco', label: 'Maior preço' },
-                      ] as const
-                    ).map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setSortBy(opt.id)}
-                        className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                          sortBy === opt.id
-                            ? 'bg-[#E8F1EB] text-[#0F3D1E]'
-                            : 'text-[#525E54] hover:bg-[#F8F7F4]'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
+                  ))}
                 </div>
 
-                {onlyLoyalty && (
-                  <button
-                    type="button"
-                    onClick={() => setOnlyLoyalty(false)}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#FEF7E0] px-2.5 py-1 text-[11px] font-semibold text-[#92400E]"
-                  >
-                    Somente com pontos
-                    <X className="h-3 w-3" />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => setOnlyLoyalty((v) => !v)}
+                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors duration-150 ${
+                    onlyLoyalty
+                      ? 'border-loyalty-border bg-loyalty-soft text-loyalty-ink'
+                      : 'border-border-strong bg-surface-page text-ink-secondary hover:border-loyalty-gold hover:text-ink-primary lg:hidden'
+                  }`}
+                >
+                  <Award className="h-3.5 w-3.5 text-loyalty-gold" />
+                  <span>{onlyLoyalty ? 'Só itens com pontos' : 'Valem pontos'}</span>
+                  {onlyLoyalty && <X className="h-3.5 w-3.5" />}
+                </button>
               </div>
 
               {normalizedQuery ? (
                 <section className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-display text-lg font-bold text-[#141A15]">
-                      Resultados para "{searchQuery}"
+                    <h2 className="font-display text-lg font-bold text-ink-primary">
+                      Busca por "{searchQuery}"
                     </h2>
-                    <span className="text-xs font-medium text-[#525E54]">
+                    <span className="text-xs font-medium text-ink-secondary">
                       {searchResults.length}{' '}
-                      {searchResults.length === 1 ? 'item encontrado' : 'itens encontrados'}
+                      {searchResults.length === 1 ? 'item' : 'itens'}
                     </span>
                   </div>
 
                   {searchResults.length === 0 ? (
-                    <div className="rounded-2xl border border-[#E5E7E2] bg-white p-10 text-center">
-                      <p className="font-display text-base font-bold text-[#141A15]">
-                        Nenhum produto encontrado
-                      </p>
-                      <p className="mt-1 text-sm text-[#525E54]">
-                        Tente buscar por coxinha, pastel, refrigerante ou doce.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSearchQuery('');
-                          setOnlyLoyalty(false);
-                        }}
-                        className="mt-4 rounded-xl bg-[#0F3D1E] px-4 py-2 text-xs font-semibold text-white"
-                      >
-                        Limpar filtros
-                      </button>
-                    </div>
+                    <EmptyState
+                      icon={<Search className="h-7 w-7" />}
+                      title="Não encontramos esse item"
+                      description="Tente buscar por pastel, coxinha, esfirra, molho ou refrigerante."
+                      action={
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          onClick={() => {
+                            setSearchQuery('');
+                            setOnlyLoyalty(false);
+                          }}
+                        >
+                          Limpar busca e filtros
+                        </Button>
+                      }
+                    />
                   ) : (
-                    <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
-                      {searchResults.map((product, idx) => (
+                    <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4">
+                      {searchResults.map((product) => (
                         <ProductCard
                           key={product.id}
                           product={product}
-                          index={idx}
                           quantityInBag={bagQuantityByProductId.get(product.id) ?? 0}
                           isFavorite={favorites.includes(product.id)}
                           onToggleFavorite={toggleFavorite}
@@ -596,28 +583,27 @@ export function App() {
                         <section key={section.key} className="space-y-3.5">
                           <div className="flex items-end justify-between gap-2">
                             <div>
-                              <h2 className="font-display text-lg font-bold text-[#141A15] sm:text-xl">
+                              <h2 className="font-display text-lg font-bold text-ink-primary sm:text-xl">
                                 {section.title}
                               </h2>
-                              <p className="text-xs text-[#525E54] sm:text-sm">
+                              <p className="text-xs text-ink-secondary sm:text-sm">
                                 {section.subtitle}
                               </p>
                             </div>
                             <button
                               type="button"
                               onClick={() => setActiveCategory('salgados-fritos')}
-                              className="text-xs font-semibold text-[#0F3D1E] hover:underline"
+                              className="min-h-9 shrink-0 rounded-control px-2 text-xs font-semibold text-brand hover:underline"
                             >
-                              Ver todos
+                              Ver salgados
                             </button>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
-                            {section.items.map((product, idx) => (
+                          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4">
+                            {section.items.map((product) => (
                               <ProductCard
                                 key={product.id}
                                 product={product}
-                                index={idx}
                                 quantityInBag={bagQuantityByProductId.get(product.id) ?? 0}
                                 isFavorite={favorites.includes(product.id)}
                                 onToggleFavorite={toggleFavorite}
@@ -634,38 +620,48 @@ export function App() {
               ) : (
                 <section className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-display text-xl font-bold text-[#141A15]">
+                    <h2 className="font-display text-xl font-bold text-ink-primary">
                       {activeCategory === 'favoritos'
-                        ? 'Meus Favoritos'
+                        ? 'Seus favoritos'
                         : CATEGORIES.find((c) => c.id === activeCategory)?.label}
                     </h2>
-                    <span className="text-xs font-medium text-[#525E54]">
+                    <span className="text-xs font-medium text-ink-secondary">
                       {categoryProducts.length}{' '}
                       {categoryProducts.length === 1 ? 'item' : 'itens'}
                     </span>
                   </div>
 
                   {categoryProducts.length === 0 ? (
-                    <div className="rounded-2xl border border-[#E5E7E2] bg-white p-10 text-center">
-                      <Heart className="mx-auto h-8 w-8 text-[#8C988E]" />
-                      <p className="font-display mt-3 text-base font-bold text-[#141A15]">
-                        {activeCategory === 'favoritos'
-                          ? 'Nenhum favorito salvo ainda'
-                          : 'Nenhum item encontrado com este filtro'}
-                      </p>
-                      <p className="mt-1 text-sm text-[#525E54]">
-                        {activeCategory === 'favoritos'
-                          ? 'Toque no coração dos produtos para salvá-los aqui.'
-                          : 'Desative o filtro de pontos para ver toda a categoria.'}
-                      </p>
-                    </div>
+                    <EmptyState
+                      icon={<Heart className="h-7 w-7" />}
+                      title={
+                        activeCategory === 'favoritos'
+                          ? 'Você ainda não salvou favoritos'
+                          : 'Nenhum item pontua nesta categoria'
+                      }
+                      description={
+                        activeCategory === 'favoritos'
+                          ? 'Toque no coração de qualquer salgado ou bebida para achar rápido na próxima vez.'
+                          : 'Bebidas, doces e molhos não acumulam pontos. Desative o filtro para ver todos os itens.'
+                      }
+                      action={
+                        onlyLoyalty && activeCategory !== 'favoritos' ? (
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => setOnlyLoyalty(false)}
+                          >
+                            Mostrar toda a categoria
+                          </Button>
+                        ) : undefined
+                      }
+                    />
                   ) : (
-                    <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
-                      {categoryProducts.map((product, idx) => (
+                    <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4">
+                      {categoryProducts.map((product) => (
                         <ProductCard
                           key={product.id}
                           product={product}
-                          index={idx}
                           quantityInBag={bagQuantityByProductId.get(product.id) ?? 0}
                           isFavorite={favorites.includes(product.id)}
                           onToggleFavorite={toggleFavorite}
@@ -681,8 +677,8 @@ export function App() {
             </div>
 
             {/* Coluna direita: Sacola fixa desktop */}
-            <aside className="hidden lg:block">
-              <div className="sticky top-[140px] max-h-[calc(100vh-160px)] overflow-y-auto no-scrollbar">
+            <aside className="hidden lg:col-span-3 lg:block">
+              <div className="sticky top-32">
                 <BagPanel
                   items={bag}
                   suggestions={bagSuggestions}
@@ -717,9 +713,9 @@ export function App() {
         )}
       </main>
 
-      <footer className="mt-10 border-t border-[#E5E7E2] bg-white py-6 text-center text-xs text-[#525E54]">
-        <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
-          <p className="font-display font-semibold text-[#141A15]">{BRAND_ASSETS.storeName}</p>
+      <footer className="mt-10 border-t border-border-subtle bg-surface-card py-6 text-center text-xs text-ink-secondary">
+        <div className="mx-auto max-w-container px-4 sm:px-6 lg:px-8">
+          <p className="font-display font-bold text-ink-primary">{BRAND_ASSETS.storeName}</p>
           <p className="mt-1">{BRAND_ASSETS.tagline}</p>
         </div>
       </footer>
@@ -728,9 +724,9 @@ export function App() {
         <div
           role="status"
           aria-live="polite"
-          className="animate-pop-in fixed bottom-24 right-4 z-40 flex items-center gap-2 rounded-xl bg-[#0F3D1E] px-4 py-2.5 text-xs font-semibold text-white shadow-lg lg:bottom-6 lg:right-6"
+          className="animate-sheet-in fixed bottom-24 right-4 z-40 flex items-center gap-2 rounded-control bg-ink-primary px-4 py-2.5 text-xs font-semibold text-ink-inverse shadow-overlay lg:bottom-6 lg:right-6"
         >
-          <CheckCircle2 className="h-4 w-4 text-[#FDE68A]" />
+          <CheckCircle2 className="h-4 w-4 text-brand-on-dark" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -740,107 +736,102 @@ export function App() {
           <button
             type="button"
             onClick={() => setMobileBagOpen(true)}
-            className="flex w-full items-center justify-between rounded-2xl bg-[#0F3D1E] px-4 py-3 text-sm font-semibold text-white shadow-lg"
+            className="flex min-h-12 w-full items-center justify-between rounded-control bg-brand px-4 py-3 text-sm font-semibold text-ink-inverse shadow-overlay transition-colors duration-150 hover:bg-brand-hover"
           >
             <span className="flex items-center gap-2">
-              <ShoppingBag className="h-4 w-4 text-[#FDE68A]" />
-              Ver sacola ({totalBagItems})
+              <ShoppingBag className="h-4 w-4" />
+              <span>Ver sacola ({totalBagItems})</span>
             </span>
-            <span>{formatBRL(totalBagPrice)}</span>
+            <span className="price-num text-base font-bold">{formatBRL(totalBagPrice)}</span>
           </button>
         </div>
       )}
 
       <nav
         aria-label="Navegação inferior"
-        className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-4 border-t border-[#E5E7E2] bg-white/95 backdrop-blur-sm lg:hidden"
+        className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-4 border-t border-border-subtle bg-surface-card lg:hidden"
       >
         <button
           type="button"
           onClick={() => setActiveTab('cardapio')}
-          className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${
-            activeTab === 'cardapio' ? 'text-[#0F3D1E]' : 'text-[#6B776D]'
+          className={`flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-xs font-semibold transition-colors duration-150 ${
+            activeTab === 'cardapio' ? 'text-brand' : 'text-ink-muted'
           }`}
         >
           <Home className="h-5 w-5" />
-          Cardápio
+          <span>Cardápio</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('pedidos')}
-          className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${
-            activeTab === 'pedidos' ? 'text-[#0F3D1E]' : 'text-[#6B776D]'
+          className={`flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-xs font-semibold transition-colors duration-150 ${
+            activeTab === 'pedidos' ? 'text-brand' : 'text-ink-muted'
           }`}
         >
           <ClipboardList className="h-5 w-5" />
-          Pedidos
+          <span>Pedidos</span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('conta')}
-          className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${
-            activeTab === 'conta' ? 'text-[#0F3D1E]' : 'text-[#6B776D]'
+          className={`flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-xs font-semibold transition-colors duration-150 ${
+            activeTab === 'conta' ? 'text-brand' : 'text-ink-muted'
           }`}
         >
           <User className="h-5 w-5" />
-          {customer ? 'Conta' : 'Entrar'}
+          <span>{customer ? 'Conta' : 'Entrar'}</span>
         </button>
         <button
           type="button"
           onClick={() => setMobileBagOpen(true)}
-          className="relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold text-[#6B776D]"
+          className="relative flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-xs font-semibold text-ink-muted transition-colors duration-150 hover:text-brand"
         >
           <div className="relative">
             <ShoppingBag className="h-5 w-5" />
             {totalBagItems > 0 && (
-              <span className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#0F3D1E] px-1 text-[10px] font-bold text-white">
+              <span className="price-num absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-xs font-bold text-ink-inverse">
                 {totalBagItems}
               </span>
             )}
           </div>
-          Sacola
+          <span>Sacola</span>
         </button>
       </nav>
 
-      {mobileBagOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Sacola de pedidos"
-          className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-[2px] lg:hidden"
-          onClick={() => setMobileBagOpen(false)}
-        >
-          <div
-            className="animate-slide-in-right flex h-full w-full max-w-md flex-col bg-[#F8F7F4] p-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-3 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setMobileBagOpen(false)}
-                aria-label="Fechar sacola"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#141A15] shadow-xs"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-hidden">
-              <BagPanel
-                items={bag}
-                suggestions={bagSuggestions}
-                onQuickAddSuggestion={(p) => addToBag(p, 1)}
-                onIncrement={incrementBagItem}
-                onDecrement={decrementBagItem}
-                onClear={() => setBag([])}
-                onCheckout={() => {
-                  setMobileBagOpen(false);
-                  setCheckoutOpen(true);
-                }}
-              />
-            </div>
+      <ModalSheet
+        isOpen={mobileBagOpen}
+        onClose={() => setMobileBagOpen(false)}
+        variant="drawer"
+        ariaLabel="Sacola de pedidos"
+      >
+        <div className="flex h-full flex-col p-4">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="text-xs font-semibold text-ink-secondary">Resumo do pedido</span>
+            <button
+              type="button"
+              onClick={() => setMobileBagOpen(false)}
+              aria-label="Fechar sacola"
+              className="flex h-11 w-11 items-center justify-center rounded-control bg-surface-card text-ink-primary border border-border-subtle"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          <div className="flex-1 overflow-hidden">
+            <BagPanel
+              items={bag}
+              suggestions={bagSuggestions}
+              onQuickAddSuggestion={(p) => addToBag(p, 1)}
+              onIncrement={incrementBagItem}
+              onDecrement={decrementBagItem}
+              onClear={() => setBag([])}
+              onCheckout={() => {
+                setMobileBagOpen(false);
+                setCheckoutOpen(true);
+              }}
+            />
           </div>
         </div>
-      )}
+      </ModalSheet>
 
       <ProductModal
         product={selectedProduct}

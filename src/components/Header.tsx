@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { BRAND_ASSETS } from '../data/catalogSnapshot';
 import { CustomerProfile } from '../types/domain';
+import { SegmentedControl, SegmentOption } from './ui';
 
 export type ActiveTab = 'cardapio' | 'pedidos' | 'conta';
 
@@ -29,6 +30,11 @@ interface HeaderProps {
   customer: CustomerProfile | null;
 }
 
+const DELIVERY_OPTIONS: readonly SegmentOption<'entrega' | 'retirada'>[] = [
+  { id: 'entrega', label: 'Entrega', icon: <MapPin className="h-3.5 w-3.5" /> },
+  { id: 'retirada', label: 'Retirada', icon: <Store className="h-3.5 w-3.5" /> },
+];
+
 export function Header({
   searchQuery,
   onSearchChange,
@@ -44,45 +50,27 @@ export function Header({
   customer,
 }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-30 bg-gradient-to-b from-[#0C3319] via-[#0F3D1E] to-[#134A25] text-white shadow-md">
-      {/* Faixa superior exclusiva para desktop */}
-      <div className="hidden border-b border-white/10 bg-[#092813] lg:block">
-        <div className="mx-auto flex max-w-[1600px] items-center justify-between px-6 py-1.5 text-xs text-[#C6DFCD] lg:px-8">
-          <div className="flex items-center gap-4">
-            <span className="font-medium text-white">Modalidade do pedido:</span>
-            <div className="inline-flex rounded-lg bg-white/10 p-0.5">
-              <button
-                type="button"
-                onClick={() => onDeliveryModeChange('entrega')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
-                  deliveryMode === 'entrega'
-                    ? 'bg-[#FDE68A] text-[#0F3D1E]'
-                    : 'text-[#DCEAE0] hover:text-white'
-                }`}
-              >
-                <MapPin className="h-3 w-3" />
-                Entrega
-              </button>
-              <button
-                type="button"
-                onClick={() => onDeliveryModeChange('retirada')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
-                  deliveryMode === 'retirada'
-                    ? 'bg-[#FDE68A] text-[#0F3D1E]'
-                    : 'text-[#DCEAE0] hover:text-white'
-                }`}
-              >
-                <Store className="h-3 w-3" />
-                Retirada no balcão
-              </button>
-            </div>
+    <header className="sticky top-0 z-30 border-b border-brand-hover bg-brand text-ink-inverse">
+      {/* Faixa utilitária desktop */}
+      <div className="hidden border-b border-ink-inverse/10 bg-brand-dark lg:block">
+        <div className="mx-auto flex max-w-container items-center justify-between px-6 py-1.5 text-xs text-brand-on-dark lg:px-8">
+          <div className="flex items-center gap-3">
+            <span className="font-medium text-ink-inverse">Como prefere receber:</span>
+            <SegmentedControl
+              ariaLabel="Modalidade do pedido"
+              options={DELIVERY_OPTIONS}
+              value={deliveryMode}
+              onChange={onDeliveryModeChange}
+              surface="onDark"
+              size="sm"
+            />
           </div>
 
           <div className="flex items-center gap-5">
             <button
               type="button"
               onClick={onOpenLoyalty}
-              className="inline-flex items-center gap-1.5 text-[#FDE68A] transition hover:underline"
+              className="inline-flex min-h-9 items-center gap-1.5 font-medium text-loyalty-accent transition-colors duration-150 hover:underline"
             >
               <Award className="h-3.5 w-3.5" />
               <span>Fidelidade: R$ 1,00 = 1 ponto nos salgados</span>
@@ -90,9 +78,9 @@ export function Header({
             <button
               type="button"
               onClick={onSelectFavorites}
-              className="inline-flex items-center gap-1.5 text-[#DCEAE0] transition hover:text-white"
+              className="inline-flex min-h-9 items-center gap-1.5 font-medium text-brand-on-dark transition-colors duration-150 hover:text-ink-inverse"
             >
-              <Heart className="h-3.5 w-3.5 text-[#FDE68A]" />
+              <Heart className="h-3.5 w-3.5" />
               <span>Favoritos ({favoritesCount})</span>
             </button>
           </div>
@@ -100,31 +88,34 @@ export function Header({
       </div>
 
       {/* Barra principal */}
-      <div className="mx-auto flex max-w-[1600px] flex-col gap-3 px-4 py-2.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-8 lg:py-2.5">
+      <div className="mx-auto flex max-w-container flex-col gap-2.5 px-4 py-2.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-8 lg:py-3">
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => onTabChange('cardapio')}
-            className="group flex items-center gap-3.5 text-left focus:outline-none"
+            className="flex min-h-11 items-center gap-3 rounded-control text-left"
           >
-            {/* Logo recortada sem fundo, solta e com flutuação suave */}
-            <div className="relative flex items-center justify-center">
-              <div className="pointer-events-none absolute inset-0 rounded-full bg-[#FDE68A]/20 blur-xl transition-opacity duration-300 group-hover:bg-[#FDE68A]/35" />
-              <img
-                src={BRAND_ASSETS.logoUrl}
-                alt={BRAND_ASSETS.storeName}
-                className="animate-float-gentle relative h-12 w-auto object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:scale-105 sm:h-14 lg:h-16"
-              />
-            </div>
+            <img
+              src={BRAND_ASSETS.logoUrl}
+              alt={BRAND_ASSETS.storeName}
+              className="h-11 w-auto shrink-0 object-contain sm:h-12"
+            />
 
             <div>
-              <span className="font-display block text-lg font-extrabold tracking-tight text-white leading-tight sm:text-xl">
+              <span className="font-display block text-base font-extrabold tracking-tight text-ink-inverse leading-tight sm:text-lg">
                 {BRAND_ASSETS.storeName}
               </span>
-              <span className="mt-0.5 block text-xs text-[#B7D4C0]">
-                {customer
-                  ? `Olá, ${customer.name.split(' ')[0]} · ${customer.loyaltyPoints} pontos`
-                  : 'Salgados fritos e assados na hora'}
+              <span className="mt-0.5 block text-xs text-brand-on-dark">
+                {customer ? (
+                  <>
+                    Olá, {customer.name.split(' ')[0]} ·{' '}
+                    <span className="font-semibold text-loyalty-accent">
+                      {customer.loyaltyPoints} pts
+                    </span>
+                  </>
+                ) : (
+                  'Fritos e assados na hora'
+                )}
               </span>
             </div>
           </button>
@@ -134,7 +125,7 @@ export function Header({
               type="button"
               onClick={onOpenLoyalty}
               aria-label="Programa de fidelidade"
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#FDE68A] transition hover:bg-white/20"
+              className="flex h-11 w-11 items-center justify-center rounded-control border border-loyalty-accent/30 bg-brand-dark text-loyalty-accent transition-colors duration-150 hover:bg-brand-hover"
             >
               <Award className="h-5 w-5" />
             </button>
@@ -142,11 +133,11 @@ export function Header({
               type="button"
               onClick={onOpenMobileBag}
               aria-label="Abrir sacola"
-              className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20"
+              className="relative flex h-11 w-11 items-center justify-center rounded-control border border-ink-inverse/15 bg-brand-dark text-ink-inverse transition-colors duration-150 hover:bg-brand-hover"
             >
               <ShoppingBag className="h-5 w-5" />
               {bagCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#D97706] px-1 text-[11px] font-bold text-white">
+                <span className="price-num absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-surface-card px-1 text-xs font-bold text-brand shadow-card">
                   {bagCount}
                 </span>
               )}
@@ -154,38 +145,54 @@ export function Header({
           </div>
         </div>
 
-        <div className="relative flex-1 lg:max-w-lg">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#525E54]" />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => {
-              onSearchChange(e.target.value);
-              if (activeTab !== 'cardapio') onTabChange('cardapio');
-            }}
-            placeholder="Buscar coxinha, pastel, refrigerante ou doce..."
-            className="w-full rounded-2xl bg-white py-2.5 pl-10 pr-9 text-sm text-[#141A15] shadow-xs placeholder:text-[#6B776D] focus:outline-none focus:ring-2 focus:ring-[#FDE68A]"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => onSearchChange('')}
-              aria-label="Limpar busca"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#525E54] hover:bg-[#F1F3EF]"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
+        {/* Busca + Seletor compacto de modalidade no mobile */}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center lg:max-w-lg lg:flex-1">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+            <input
+              type="search"
+              aria-label="Buscar no cardápio"
+              value={searchQuery}
+              onChange={(e) => {
+                onSearchChange(e.target.value);
+                if (activeTab !== 'cardapio') onTabChange('cardapio');
+              }}
+              placeholder="Buscar coxinha, pastel, bebida..."
+              className="min-h-11 w-full rounded-control border border-transparent bg-surface-card py-2.5 pl-10 pr-11 text-sm text-ink-primary placeholder:text-ink-muted transition-colors duration-150 focus:border-brand-border focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => onSearchChange('')}
+                aria-label="Limpar busca"
+                className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-control text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="lg:hidden">
+            <SegmentedControl
+              ariaLabel="Como prefere receber seu pedido"
+              options={DELIVERY_OPTIONS}
+              value={deliveryMode}
+              onChange={onDeliveryModeChange}
+              surface="onDark"
+              size="sm"
+              fullWidth
+            />
+          </div>
         </div>
 
         <nav className="hidden items-center gap-1.5 lg:flex" aria-label="Navegação principal">
           <button
             type="button"
             onClick={() => onTabChange('cardapio')}
-            className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+            className={`min-h-11 rounded-control px-4 py-2 text-sm font-semibold transition-colors duration-150 ${
               activeTab === 'cardapio'
-                ? 'bg-white text-[#0F3D1E] shadow-xs'
-                : 'text-[#DCEAE0] hover:bg-white/10 hover:text-white'
+                ? 'bg-surface-card text-brand'
+                : 'text-brand-on-dark hover:bg-brand-hover hover:text-ink-inverse'
             }`}
           >
             Cardápio
@@ -193,10 +200,10 @@ export function Header({
           <button
             type="button"
             onClick={() => onTabChange('pedidos')}
-            className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+            className={`flex min-h-11 items-center gap-1.5 rounded-control px-4 py-2 text-sm font-semibold transition-colors duration-150 ${
               activeTab === 'pedidos'
-                ? 'bg-white text-[#0F3D1E] shadow-xs'
-                : 'text-[#DCEAE0] hover:bg-white/10 hover:text-white'
+                ? 'bg-surface-card text-brand'
+                : 'text-brand-on-dark hover:bg-brand-hover hover:text-ink-inverse'
             }`}
           >
             <ClipboardList className="h-4 w-4" />
@@ -205,14 +212,14 @@ export function Header({
           <button
             type="button"
             onClick={() => onTabChange('conta')}
-            className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+            className={`flex min-h-11 items-center gap-1.5 rounded-control px-4 py-2 text-sm font-semibold transition-colors duration-150 ${
               activeTab === 'conta'
-                ? 'bg-white text-[#0F3D1E] shadow-xs'
-                : 'text-[#DCEAE0] hover:bg-white/10 hover:text-white'
+                ? 'bg-surface-card text-brand'
+                : 'text-brand-on-dark hover:bg-brand-hover hover:text-ink-inverse'
             }`}
           >
             <User className="h-4 w-4" />
-            {customer ? 'Minha Conta' : 'Entrar'}
+            {customer ? 'Minha conta' : 'Entrar'}
           </button>
         </nav>
       </div>

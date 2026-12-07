@@ -1,7 +1,8 @@
-import { Flame, Tag } from 'lucide-react';
+import { Award, Flame } from 'lucide-react';
 import { useMemo } from 'react';
 import { Product } from '../types/domain';
 import { formatBRL } from '../utils/format';
+import { Badge, Button } from './ui';
 
 interface HeroShowcaseProps {
   products: Product[];
@@ -28,72 +29,98 @@ export function HeroShowcase({
       .filter((p): p is Product => Boolean(p));
   }, [products]);
 
+  const [spotlight, ...secondaryItems] = featuredItems;
+
   return (
-    <section className="animate-fade-up overflow-hidden rounded-2xl border border-[#E5E7E2] bg-white p-5 shadow-2xs sm:p-6">
-      <div className="grid grid-cols-1 items-center gap-6 xl:grid-cols-[1fr_1.15fr]">
-        <div className="space-y-3">
-          <span className="inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full bg-[#E8F1EB] px-3 py-1 text-xs font-semibold text-[#0F3D1E]">
-            <Flame className="h-3.5 w-3.5 shrink-0" />
-            Preparados na hora
-          </span>
-
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#141A15] sm:text-3xl">
-            Salgados crocantes, recheados e quentinhos
-          </h1>
-
-          <p className="max-w-xl text-sm leading-relaxed text-[#525E54]">
-            Monte sua sacola sem cadastro prévio e informe seu CPF somente no fechamento do
-            pedido para acumular pontos.
-          </p>
-
-          <div className="flex flex-wrap gap-2.5 pt-1">
-            <button
-              type="button"
-              onClick={onExploreSalgados}
-              className="rounded-xl bg-[#0F3D1E] px-4 py-2.5 text-xs font-semibold text-white transition-all hover:bg-[#174E2A] active:scale-95"
-            >
-              Explorar Salgados Fritos
-            </button>
-            <button
-              type="button"
-              onClick={onFilterLoyalty}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCE0DA] bg-[#F8F7F4] px-3.5 py-2.5 text-xs font-semibold text-[#141A15] transition-all hover:border-[#0F3D1E] active:scale-95"
-            >
-              <Tag className="h-3.5 w-3.5 text-[#0F3D1E]" />
-              Itens com pontos
-            </button>
-          </div>
-        </div>
-
-        {featuredItems.length > 0 && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {featuredItems.map((item, idx) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSelectProduct(item)}
-                className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#E5E7E2] bg-[#FAF9F6] text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#0F3D1E]/40 hover:shadow-md"
-                style={{ animationDelay: `${idx * 65}ms` }}
-              >
-                <div className="aspect-[4/3] w-full overflow-hidden bg-[#F1F3EF]">
-                  <img
-                    src={item.imageUrl}
-                    alt={item.name}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
+    <section className="overflow-hidden rounded-card border border-border-subtle bg-surface-card shadow-card">
+      <div className="grid grid-cols-1 lg:grid-cols-12">
+        {/* Foto protagonista (carro-chefe) */}
+        {spotlight && (
+          <button
+            type="button"
+            onClick={() => onSelectProduct(spotlight)}
+            className="group relative flex min-h-56 flex-col justify-end overflow-hidden bg-surface-subtle text-left sm:min-h-64 lg:col-span-5"
+          >
+            <img
+              src={spotlight.imageUrl}
+              alt={spotlight.name}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="relative border-t border-ink-inverse/15 bg-ink-primary/75 px-4 py-3 text-ink-inverse">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="block text-xs font-medium text-brand-on-dark">
+                    Destaque da casa
+                  </span>
+                  <p className="font-display truncate text-base font-bold">{spotlight.name}</p>
                 </div>
-                <div className="p-2.5">
-                  <p className="line-clamp-1 text-xs font-bold text-[#141A15]">
-                    {item.name}
-                  </p>
-                  <p className="mt-0.5 text-xs font-semibold text-[#0F3D1E]">
-                    {formatBRL(item.price)}
-                  </p>
-                </div>
-              </button>
-            ))}
-          </div>
+                <span className="price-num shrink-0 rounded-control bg-surface-card px-2.5 py-1 text-sm font-bold text-brand">
+                  {formatBRL(spotlight.price)}
+                </span>
+              </div>
+            </div>
+          </button>
         )}
+
+        {/* Chamada direta + atalhos rápidos de pedido */}
+        <div className="flex flex-col justify-between gap-5 p-5 sm:p-6 lg:col-span-7">
+          <div className="space-y-2.5">
+            <Badge variant="brand">
+              <Flame className="h-3.5 w-3.5 shrink-0" />
+              Fritos e assados na hora
+            </Badge>
+
+            <h1 className="font-display text-xl font-extrabold tracking-tight text-ink-primary sm:text-2xl">
+              Salgados quentinhos, massa crocante e recheio farto
+            </h1>
+
+            <p className="text-sm leading-relaxed text-ink-secondary">
+              Escolha seus favoritos e feche o pedido em segundos, sem precisar criar senha.
+            </p>
+
+            <div className="flex flex-wrap gap-2.5 pt-1">
+              <Button variant="primary" onClick={onExploreSalgados}>
+                Ver salgados fritos
+              </Button>
+              <Button variant="secondary" onClick={onFilterLoyalty}>
+                <Award className="h-4 w-4 text-loyalty-gold" />
+                Itens que pontuam
+              </Button>
+            </div>
+          </div>
+
+          {secondaryItems.length > 0 && (
+            <div className="border-t border-border-subtle pt-4">
+              <p className="mb-2.5 text-xs font-semibold text-ink-secondary">
+                Saem toda hora no balcão
+              </p>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                {secondaryItems.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onSelectProduct(item)}
+                    className="flex min-h-14 items-center gap-2.5 rounded-control border border-border-subtle bg-surface-page p-2 text-left transition-colors duration-150 hover:border-brand"
+                  >
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      className="h-12 w-12 shrink-0 rounded-control bg-surface-subtle object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-1 text-xs font-semibold text-ink-primary">
+                        {item.name}
+                      </p>
+                      <p className="price-num mt-0.5 text-xs font-bold text-brand">
+                        {formatBRL(item.price)}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
