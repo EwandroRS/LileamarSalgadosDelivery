@@ -1,112 +1,127 @@
 @import "tailwindcss";
 
+@theme {
+  /* Tipografia */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Superfícies */
+  --color-surface-page: #f8f7f4;
+  --color-surface-card: #ffffff;
+  --color-surface-subtle: #f1f2ee;
+  --color-surface-overlay: rgba(20, 26, 21, 0.52);
+
+  /* Bordas */
+  --color-border-subtle: #e5e7e2;
+  --color-border-strong: #cfd5ce;
+
+  /* Texto */
+  --color-ink-primary: #141a15;
+  --color-ink-secondary: #525e54;
+  --color-ink-muted: #6b776d;
+  --color-ink-inverse: #ffffff;
+
+  /* Marca (Verde-floresta Lileamar) */
+  --color-brand: #0f3d1e;
+  --color-brand-dark: #0a2b15;
+  --color-brand-hover: #174e2a;
+  --color-brand-soft: #e8f1eb;
+  --color-brand-border: #c5d6cb;
+  --color-brand-on-dark: #c6dfcd;
+
+  /* Fidelidade & Pontos (exclusivo para recompensas) */
+  --color-loyalty-accent: #fde68a;
+  --color-loyalty-border: #f5d061;
+  --color-loyalty-soft: #fef7e0;
+  --color-loyalty-ink: #92400e;
+  --color-loyalty-gold: #b45309;
+
+  /* Feedback (erro e destrutivo) */
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-danger-border: #fecaca;
+
+  /* Raios (máximo 3 níveis: control, card e rounded-full nativo) */
+  --radius-control: 0.625rem;
+  --radius-card: 0.875rem;
+
+  /* Sombras (máximo 2 níveis: card sutil e overlay flutuante) */
+  --shadow-card: 0 1px 2px rgba(20, 26, 21, 0.05);
+  --shadow-overlay: 0 12px 32px rgba(20, 26, 21, 0.16);
+
+  /* Largura máxima do container */
+  --spacing-container: 96rem;
+}
+
 @layer base {
-  :root {
-    --brand-primary: #0f3d1e;
-    --brand-primary-hover: #174e2a;
-    --brand-primary-soft: #e8f1eb;
-    --brand-gold: #b45309;
-    --brand-gold-bg: #fef7e0;
-    --surface-page: #f8f7f4;
-    --surface-card: #ffffff;
-    --text-primary: #141a15;
-    --text-secondary: #525e54;
-    --border-subtle: #e5e7e2;
-  }
-
   body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: var(--surface-page);
-    color: var(--text-primary);
+    font-family: var(--font-sans);
+    background-color: var(--color-surface-page);
+    color: var(--color-ink-primary);
+    text-rendering: optimizeLegibility;
   }
 
-  h1, h2, h3, h4, .font-display {
-    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
   }
 }
 
-@keyframes floatGentle {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
+.price-num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
-@keyframes fadeUp {
+@keyframes sheetEnter {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: translateY(0px);
+    transform: translateY(0);
   }
 }
 
-@keyframes modalIn {
+@keyframes drawerEnter {
   from {
     opacity: 0;
-    transform: scale(0.95) translateY(8px);
+    transform: translateX(20px);
   }
   to {
     opacity: 1;
-    transform: scale(1) translateY(0px);
+    transform: translateX(0);
   }
 }
 
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(28px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0px);
-  }
+.animate-sheet-in {
+  animation: sheetEnter 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes popIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.85) translateY(6px);
-  }
-  70% {
-    transform: scale(1.03) translateY(0px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0px);
-  }
-}
-
-.animate-float-gentle {
-  animation: floatGentle 4.5s ease-in-out infinite;
-}
-
-.animate-fade-up {
-  animation: fadeUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-modal-in {
-  animation: modalIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-slide-in-right {
-  animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-pop-in {
-  animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+.animate-drawer-in {
+  animation: drawerEnter 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-float-gentle,
-  .animate-fade-up,
-  .animate-modal-in,
-  .animate-slide-in-right,
-  .animate-pop-in {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-sheet-in,
+  .animate-drawer-in {
     animation: none !important;
   }
 }
