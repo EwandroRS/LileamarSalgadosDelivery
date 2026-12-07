@@ -4,8 +4,7 @@ import { normalizeProductName } from '../utils/format';
 export const BRAND_ASSETS = {
   storeName: 'Lileamar Salgados',
   tagline: 'Salgados fritos e assados na hora, bebidas geladas e programa de fidelidade.',
-  logoUrl:
-    'https://firebasestorage.googleapis.com/v0/b/salgadinhos-lileamar.firebasestorage.app/o/marca%2F1787758538453_logo.jpg?alt=media&token=cf6edd9b-dc72-41fa-b27f-7c8b5ecfaf2f',
+  logoUrl: '/logo-lileamar.png',
   loyaltyBannerUrl:
     'https://firebasestorage.googleapis.com/v0/b/salgadinhos-lileamar.firebasestorage.app/o/promocoes%2F1794846620984_promo.jpg?alt=media&token=e4f140d3-83d9-421b-9c9a-a9c8d7bcb664',
 } as const;

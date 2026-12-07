@@ -41,7 +41,7 @@ export function ProductModal({ product, onClose, onAddToBag }: ProductModalProps
       onClick={onClose}
     >
       <div
-        className="relative flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+        className="animate-modal-in relative flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="relative aspect-[16/10] w-full shrink-0 bg-[#F1F3EF]">

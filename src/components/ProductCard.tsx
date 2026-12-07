@@ -1,4 +1,4 @@
-import { Award, Minus, Plus, Tag, UtensilsCrossed } from 'lucide-react';
+import { Award, Heart, Minus, Plus, Tag, UtensilsCrossed } from 'lucide-react';
 import { useState } from 'react';
 import { Product } from '../types/domain';
 import { formatBRL } from '../utils/format';
@@ -6,6 +6,9 @@ import { formatBRL } from '../utils/format';
 interface ProductCardProps {
   product: Product;
   quantityInBag: number;
+  isFavorite: boolean;
+  index?: number;
+  onToggleFavorite: (productId: string) => void;
   onSelect: (product: Product) => void;
   onQuickAdd: (product: Product) => void;
   onQuickDecrement: (product: Product) => void;
@@ -14,6 +17,9 @@ interface ProductCardProps {
 export function ProductCard({
   product,
   quantityInBag,
+  isFavorite,
+  index = 0,
+  onToggleFavorite,
   onSelect,
   onQuickAdd,
   onQuickDecrement,
@@ -22,27 +28,32 @@ export function ProductCard({
   const isPromo = product.homeSections?.includes('promocoes');
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-[#E5E7E2] bg-white transition-all duration-200 hover:border-[#C5D1C8] hover:shadow-md">
-      <button
-        type="button"
-        onClick={() => onSelect(product)}
-        className="relative aspect-[4/3] w-full overflow-hidden bg-[#F1F3EF] text-left focus:outline-none"
-      >
-        {!imgError ? (
-          <img
-            src={product.imageUrl}
-            alt={product.name}
-            loading="lazy"
-            onError={() => setImgError(true)}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-[#8C988E]">
-            <UtensilsCrossed className="h-8 w-8" />
-          </div>
-        )}
+    <article
+      className="animate-fade-up group flex flex-col overflow-hidden rounded-2xl border border-[#E5E7E2] bg-white transition-all duration-250 hover:-translate-y-1 hover:border-[#C5D1C8] hover:shadow-md"
+      style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
+    >
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F1F3EF]">
+        <button
+          type="button"
+          onClick={() => onSelect(product)}
+          className="h-full w-full text-left focus:outline-none"
+        >
+          {!imgError ? (
+            <img
+              src={product.imageUrl}
+              alt={product.name}
+              loading="lazy"
+              onError={() => setImgError(true)}
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-[#8C988E]">
+              <UtensilsCrossed className="h-8 w-8" />
+            </div>
+          )}
+        </button>
 
-        <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
+        <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-wrap gap-1.5 pr-9">
           {isPromo && (
             <span className="inline-flex items-center gap-1 rounded-full bg-[#0F3D1E] px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs">
               <Tag className="h-3 w-3" />
@@ -56,7 +67,20 @@ export function ProductCard({
             </span>
           )}
         </div>
-      </button>
+
+        <button
+          type="button"
+          onClick={() => onToggleFavorite(product.id)}
+          aria-label={isFavorite ? `Remover ${product.name} dos favoritos` : `Favoritar ${product.name}`}
+          className={`absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full shadow-sm backdrop-blur-xs transition ${
+            isFavorite
+              ? 'bg-[#0F3D1E] text-[#FDE68A]'
+              : 'bg-white/90 text-[#525E54] hover:bg-white hover:text-[#0F3D1E]'
+          }`}
+        >
+          <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
+        </button>
+      </div>
 
       <div className="flex flex-1 flex-col justify-between p-3 sm:p-4">
         <button
@@ -104,7 +128,7 @@ export function ProductCard({
               type="button"
               onClick={() => onQuickAdd(product)}
               aria-label={`Adicionar ${product.name} à sacola`}
-              className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-xl bg-[#0F3D1E] px-3 text-xs font-semibold text-white transition hover:bg-[#174E2A] sm:h-9 sm:w-auto"
+              className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-xl bg-[#0F3D1E] px-3 text-xs font-semibold text-white transition-all hover:bg-[#174E2A] active:scale-95 sm:h-9 sm:w-auto"
             >
               <Plus className="h-3.5 w-3.5" />
               Adicionar

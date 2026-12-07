@@ -1,4 +1,4 @@
-import { Award, ClipboardList, LogOut, ShieldCheck, User } from 'lucide-react';
+import { Award, ClipboardList, LogOut, RotateCcw, ShieldCheck, User } from 'lucide-react';
 import { useState } from 'react';
 import { BRAND_ASSETS } from '../data/catalogSnapshot';
 import { CustomerProfile, OrderRecord } from '../types/domain';
@@ -105,6 +105,7 @@ interface OrdersViewProps {
   orders: OrderRecord[];
   onAuthenticate: (cpf: string, name: string) => Promise<void>;
   onGoToMenu: () => void;
+  onRepeatOrder: (order: OrderRecord) => void;
 }
 
 const STATUS_LABEL: Record<OrderRecord['status'], string> = {
@@ -119,6 +120,7 @@ export function OrdersView({
   orders,
   onAuthenticate,
   onGoToMenu,
+  onRepeatOrder,
 }: OrdersViewProps) {
   if (!customer) {
     return (
@@ -193,13 +195,23 @@ export function OrdersView({
                 ))}
               </ul>
 
-              <div className="mt-3 flex items-center justify-between border-t border-[#F0F1EC] pt-3 text-sm">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#F0F1EC] pt-3 text-sm">
                 <span className="text-xs font-semibold text-[#92400E]">
                   +{order.pointsEarned} pontos acumulados
                 </span>
-                <span className="font-display text-base font-bold text-[#0F3D1E]">
-                  Total: {formatBRL(order.total)}
-                </span>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onRepeatOrder(order)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#0F3D1E]/25 bg-[#E8F1EB] px-3 py-1.5 text-xs font-semibold text-[#0F3D1E] transition hover:bg-[#0F3D1E] hover:text-white"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Pedir novamente
+                  </button>
+                  <span className="font-display text-base font-bold text-[#0F3D1E]">
+                    Total: {formatBRL(order.total)}
+                  </span>
+                </div>
               </div>
             </article>
           ))}

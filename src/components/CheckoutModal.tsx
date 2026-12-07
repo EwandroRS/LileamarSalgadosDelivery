@@ -13,6 +13,7 @@ interface CheckoutModalProps {
   isOpen: boolean;
   items: CartItem[];
   customer: CustomerProfile | null;
+  initialDeliveryType?: 'retirada' | 'entrega';
   onClose: () => void;
   onSubmitOrder: (payload: {
     cpf: string;
@@ -27,12 +28,13 @@ export function CheckoutModal({
   isOpen,
   items,
   customer,
+  initialDeliveryType = 'entrega',
   onClose,
   onSubmitOrder,
 }: CheckoutModalProps) {
   const [cpf, setCpf] = useState(customer ? formatCPFInput(customer.cpf) : '');
   const [name, setName] = useState(customer?.name ?? '');
-  const [deliveryType, setDeliveryType] = useState<'entrega' | 'retirada'>('entrega');
+  const [deliveryType, setDeliveryType] = useState<'entrega' | 'retirada'>(initialDeliveryType);
   const [address, setAddress] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'pix' | 'cartao' | 'dinheiro'>('pix');
   const [error, setError] = useState<string | null>(null);
@@ -45,6 +47,10 @@ export function CheckoutModal({
       setName(customer.name);
     }
   }, [customer]);
+
+  useEffect(() => {
+    setDeliveryType(initialDeliveryType);
+  }, [initialDeliveryType]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -106,7 +112,7 @@ export function CheckoutModal({
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+        className="animate-modal-in flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#E5E7E2] px-6 py-4">

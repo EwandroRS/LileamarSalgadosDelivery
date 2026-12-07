@@ -1,9 +1,11 @@
-import { Award, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
-import { CartItem } from '../types/domain';
+import { Award, Minus, Plus, ShoppingBag, Sparkles, Trash2 } from 'lucide-react';
+import { CartItem, Product } from '../types/domain';
 import { calculateLoyaltyPoints, formatBRL } from '../utils/format';
 
 interface BagPanelProps {
   items: CartItem[];
+  suggestions?: Product[];
+  onQuickAddSuggestion?: (product: Product) => void;
   onIncrement: (productId: string, notes?: string) => void;
   onDecrement: (productId: string, notes?: string) => void;
   onClear: () => void;
@@ -12,6 +14,8 @@ interface BagPanelProps {
 
 export function BagPanel({
   items,
+  suggestions = [],
+  onQuickAddSuggestion,
   onIncrement,
   onDecrement,
   onClear,
@@ -112,6 +116,35 @@ export function BagPanel({
           </ul>
 
           <div className="space-y-3 border-t border-[#E5E7E2] bg-[#FAF9F6] p-5 rounded-b-2xl">
+            {suggestions.length > 0 && onQuickAddSuggestion && (
+              <div className="space-y-2 rounded-xl border border-[#E5E7E2] bg-white p-3">
+                <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#0F3D1E]">
+                  <Sparkles className="h-3.5 w-3.5 text-[#B45309]" />
+                  Combine com seu pedido
+                </p>
+                <div className="space-y-1.5">
+                  {suggestions.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-2 text-xs"
+                    >
+                      <span className="truncate font-medium text-[#141A15]">
+                        {item.name}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onQuickAddSuggestion(item)}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#E8F1EB] px-2 py-1 text-[11px] font-semibold text-[#0F3D1E] transition hover:bg-[#0F3D1E] hover:text-white"
+                      >
+                        <Plus className="h-3 w-3" />
+                        {formatBRL(item.price)}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {earnedPoints > 0 && (
               <div className="flex items-center justify-between rounded-xl border border-[#FDE68A] bg-[#FEF7E0] px-3 py-2 text-xs font-medium text-[#92400E]">
                 <span className="inline-flex items-center gap-1.5">
