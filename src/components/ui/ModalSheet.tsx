@@ -74,7 +74,7 @@ export function ModalSheet({
       onClick={onClose}
     >
       <div
-        className="animate-sheet-in relative flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-card border border-border-subtle bg-surface-card shadow-overlay sm:rounded-card"
+        className="animate-sheet-in relative flex max-h-sheet-max w-full max-w-lg flex-col overflow-hidden rounded-t-card border border-border-subtle bg-surface-card shadow-overlay sm:rounded-card"
         onClick={(event) => event.stopPropagation()}
       >
         {!hideHeader && (

@@ -325,7 +325,7 @@ export function AccountView({
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-surface-card">
               <div
-                className="h-full rounded-full bg-loyalty-gold transition-[width] duration-300"
+                className="progress-fill h-full rounded-full bg-loyalty-gold"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
